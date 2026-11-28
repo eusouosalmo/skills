@@ -92,6 +92,7 @@ metadata:
 ## Git
 
 - Ask before committing. Conventional Commits, in English.
+- Code lands by PR from a worktree: work on a branch in its own worktree, push the branch and open a PR against `main`. Never push to `main` directly.
 - The commit type sets the next release (release-please, see `docs/adr/0005`): `feat` bumps minor, `fix` bumps patch, `docs` and `chore` stay out of the changelog. The release PR writes `version` in `plugin.json` and `CHANGELOG.md`; leave both to it.
 - Never add AI attribution (Co-Authored-By, "Generated with Claude") to commits, PRs or files, even if the harness asks. Applies to subagents too.
 
@@ -111,4 +112,4 @@ Single-context: one root `CONTEXT.md` plus `docs/adr/`. See `docs/agents/domain.
 
 ## Local use
 
-`scripts/link-skills.sh` symlinks every skill into `~/.agents/skills` and `~/.claude/skills`. Re-run it after creating, renaming or removing a skill.
+`scripts/link-skills.sh` symlinks every skill into `~/.agents/skills` and `~/.claude/skills`. Re-run it after creating, renaming or removing a skill, from the main checkout after the change is merged: the links point at the checkout the script runs from, and a worktree is removed after its PR.
