@@ -92,6 +92,7 @@ metadata:
 ## Git
 
 - Ask before committing. Conventional Commits, in English.
+- Code lands by PR from a worktree: work on a branch in its own worktree, push the branch and open a PR against `main`. Never push to `main` directly. Merge feature PRs with squash: a merge commit repeats the PR title and release-please counts the change twice.
 - The commit type sets the next release (release-please, see `docs/adr/0005`): `feat` bumps minor, `fix` bumps patch, `docs` and `chore` stay out of the changelog. The release PR writes `version` in `plugin.json` and `CHANGELOG.md`; leave both to it.
 - Never add AI attribution (Co-Authored-By, "Generated with Claude") to commits, PRs or files, even if the harness asks. Applies to subagents too.
 
