@@ -67,43 +67,57 @@ Only for model-invoked skills: 3 prompts that should trigger the skill and 3 nea
 
 A query passes when the agent loads the skill exactly when `should_trigger` is true. Run it on the model in use, from a project that has what the query refers to: a query about fixing an existing skill needs that skill in the project, or the agent spends the run looking for it and never loads this one.
 
+## How skill-creator reads these files
+
+No `skill-creator` script reads `evals/evals.json`: the agent reads it and writes one `eval_metadata.json` per scenario in the workspace. So the extra fields cost nothing, and the agent carries them over by hand:
+
+- `assertions` is the agentskills.io name; `skill-creator`'s schema calls the same list `expectations`. Copy it into `eval_metadata.json` as `assertions`.
+- `setup`: prepare the run's project root as it says before spawning the run, and tell the run where that root is.
+- `human_feedback`: the viewer saves the user's verdicts to `feedback.json`; copy each one into its scenario.
+
+`evals/trigger-queries.json` already has the format of `skill-creator`'s trigger eval set: pass it to `scripts/run_eval.py` and `scripts/run_loop.py` with `--eval-set`.
+
 ## Workspace
 
-Run outputs go to `<skill-name>-workspace/` next to the skill folder, outside version control (add it to `.gitignore`, or use the repo's scratch folder). Only `evals/` is committed.
+Run outputs go to `<skill-name>-workspace/` next to the skill folder, or in the repo's scratch folder, outside version control. Only `evals/` is committed. Follow `skill-creator`'s layout, because its aggregator and viewer read it by path:
 
 ```
 <skill-name>-workspace/
   skill-snapshot/                 # when changing a skill: copy of the current version
   iteration-1/
     eval-<name>/
-      without_skill/              # or old_skill/ when changing a skill
-        outputs/
-        report.md                 # the subagent's report
-        grading.json
+      eval_metadata.json          # eval_id, eval_name, prompt, assertions
       with_skill/
-        outputs/
-        report.md
-        grading.json
+        eval_metadata.json        # same file again: the viewer looks here
+        run-1/
+          outputs/                # the run's files, plus report.md
+          grading.json
+          timing.json
+      without_skill/              # or old_skill/ when changing a skill
+        run-1/ ...
+    benchmark.json                # from scripts.aggregate_benchmark
 ```
+
+Three details break the tools silently, checked against `skill-creator` on 2026-12-03: the aggregator only counts runs inside a `run-<n>/` folder; the viewer only shows a run that has an `outputs/` folder; and the viewer looks for `eval_metadata.json` only in the run folder and its parent, so without the copy in each configuration folder it shows "(No prompt found)".
 
 ## One run
 
-Each run is a fresh subagent (or a separate session when there are no subagents), so nothing from the authoring conversation leaks in. Give it:
+Each run is a fresh subagent (or a separate session when there are no subagents), so nothing from the authoring conversation leaks in. On top of `skill-creator`'s run prompt, give it:
 
 - the project root to work in, prepared as `setup` says;
-- for `with_skill` or `old_skill`, the skill folder path and the instruction to read its `SKILL.md` first; for `without_skill`, no skill;
-- the prompt, verbatim;
 - sandbox rules: stay inside the root, no commits, the user is away (write down the questions you would ask, then continue or stop where you would wait);
-- the report to return: actions in order, files created in order, questions, final content of the files.
+- the report to save as `outputs/report.md`: actions in order, files created in order, questions, final content of the files.
 
 ## grading.json
 
+Written by `skill-creator`'s grader (`agents/grader.md`). The list is `expectations`, each item with `text`, `passed` and `evidence`; the viewer reads those exact names.
+
 ```json
 {
-  "assertion_results": [
+  "expectations": [
     { "text": "Amounts are integers in cents", "passed": false, "evidence": "Row 3 has 1234.5" }
   ],
-  "summary": { "passed": 2, "failed": 1, "total": 3 }
+  "summary": { "passed": 2, "failed": 1, "total": 3, "pass_rate": 0.67 }
 }
 ```
 

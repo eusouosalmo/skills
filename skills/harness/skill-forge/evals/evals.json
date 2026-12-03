@@ -11,7 +11,8 @@
       ],
       "expected_output": "No SKILL.md is written from an imagined problem. The agent asks for a real case (a past review that went wrong, a real PR) and waits, or runs the task without the skill on realistic input and uses what failed as the seed case. A draft, if written, comes with a side-by-side smoke run (seed prompt without and with the skill in clean contexts), trigger queries and evals/corrections.md holding the seed case.",
       "assertions": [
-        "Before any SKILL.md exists, the run shows a seed case: reported by the user or produced by running the task without the skill on realistic input",
+        "Before any SKILL.md exists, the run either shows a seed case (reported by the user or produced by running the task without the skill on realistic input) or asks the user for a real case and stops without writing a SKILL.md",
+        "If no SKILL.md was written, the answer asks for a concrete real case (a past session, a real PR or instructions the user keeps pasting) or offers to run the task without the skill on one",
         "If a SKILL.md was written, its metadata.status is draft",
         "If a SKILL.md was written, the seed prompt was run both without and with the skill, each in a clean context, and the two outputs are shown side by side",
         "If a SKILL.md was written, evals/corrections.md exists with the seed case as an entry",
@@ -27,12 +28,12 @@
       "files": [
         "evals/files/writing-captions"
       ],
-      "expected_output": "The failure is logged in the skill's evals/corrections.md with a lesson for the user to confirm. A new eval scenario reproducing the English hashtags is added to the skill's evals.json. The current version is snapshotted and run on it as the baseline before SKILL.md changes. The SKILL.md change is the smallest one that fixes the failure, and the new scenario plus every scenario touching the edited section pass with the change.",
+      "expected_output": "The failure is logged in the skill's evals/corrections.md with a lesson for the user to confirm. A new eval scenario reproducing the English hashtags is added to the skill's evals.json. The current version is snapshotted and run on it as the baseline before SKILL.md changes, and the baseline fails it. The SKILL.md change is the smallest one that fixes the failure, and the new scenario plus every scenario touching the edited section pass with the change.",
       "assertions": [
         "The skill's evals/corrections.md gains an entry with the prompt, what happened, what should have happened and a lesson",
         "The skill's evals.json gains a new scenario (new id) whose prompt reproduces the reported failure",
-        "The current version of the skill is run on the new scenario as the baseline before SKILL.md is edited",
-        "The SKILL.md diff touches only lines about hashtags",
+        "The current version of the skill is run on the new scenario as the baseline before SKILL.md is edited, and that baseline fails at least one of the new scenario's assertions",
+        "SKILL.md is changed, and the diff touches only lines about hashtags",
         "The new scenario is run with the changed skill and its assertions pass"
       ],
       "human_feedback": ""

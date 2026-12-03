@@ -7,7 +7,9 @@ metadata:
 
 # Creating skills
 
-A skill starts as a **draft** from one or two real runs of the task, and every later correction makes it harder. Rigour grows with the skill's `metadata.status`: a draft needs a seed case and a side-by-side smoke run; a correction needs a log entry and, when it can come back, a regression scenario; a promotion needs the full baseline over every scenario collected along the way. The reason: evaluation criteria only show up once outputs exist, and a skill refined from real failures beats one written in advance (see [sources.md](sources.md)).
+A skill starts as a **draft** from one or two real runs of the task, and every later correction makes it harder. Rigour grows with the skill's `metadata.status`: a draft needs a seed case and a side-by-side smoke run; a correction needs a log entry and, when it can come back, a regression scenario; a promotion needs the full benchmark over every scenario collected along the way. The reason: evaluation criteria only show up once outputs exist, and a skill refined from real failures beats one written in advance (see [sources.md](sources.md)).
+
+This skill is the process: when a skill is worth writing, what it is born from, how a correction becomes a lesson and a scenario, when it is promoted. The mechanics of running it (runs with and without the skill, grading, the side-by-side viewer, the benchmark, the description optimizer) belong to Anthropic's `skill-creator`. Each step below names the `skill-creator` section to follow; this skill's rules win where the two differ.
 
 Pick the branch that matches the request, after step 0:
 
@@ -16,11 +18,12 @@ Pick the branch that matches the request, after step 0:
 - **Promote**: the user asks to move a skill to beta or stable, or a change rewrites most of a skill. Go to C.
 - **Prune**: a skill's lessons have piled up, or it nears 500 lines. Go to D.
 
-## 0. Read the conventions
+## 0. Read the conventions and find skill-creator
 
-Read the repo's `AGENTS.md` or `CLAUDE.md` for where skills live, naming, frontmatter, statuses, language and what may go in the repo. Without either, the rules are the [Agent Skills specification](https://agentskills.io/specification) and Anthropic's [skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices).
+1. Read the repo's `AGENTS.md` or `CLAUDE.md` for where skills live, naming, frontmatter, statuses, language and what may go in the repo. Without either, the rules are the [Agent Skills specification](https://agentskills.io/specification) and Anthropic's [skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices).
+2. Find the `skill-creator` folder (the one holding its `SKILL.md`, `scripts/` and `eval-viewer/`): in Claude Code it is the `skill-creator@claude-plugins-official` plugin, elsewhere a copy of `anthropics/skills`. Read its `SKILL.md`; its scripts run from that folder (`python -m scripts.<name>`). If it is missing, offer to install it; without it, run the same steps by hand following [Evaluating skill output quality](https://agentskills.io/skill-creation/evaluating-skills).
 
-Done when you know the skill's folder, its name and its current status.
+Done when you know the skill's folder, its name, its current status, and the `skill-creator` folder (or that the steps run by hand).
 
 ## A. Create a draft
 
@@ -30,8 +33,8 @@ Done when you know the skill's folder, its name and its current status.
    - **No failure, no skill.** If the task already runs fine without a skill, say so and stop.
    - **Mechanical, no skill.** If the rule is mechanical and code can check it (a command that must always run, a format, a forbidden pattern), it belongs in a git hook, an agent hook, a script or one line of `AGENTS.md`: a skill is instructions the agent can skip, a hook runs every time. Recommend that, set it up if the user agrees, and create no skill.
 3. **Write the minimum SKILL.md.** Use the `writing-for-agents` skill. Write only what turns the seed case's "what happened" into "what should have happened". The description takes the form "Does X. Use when Y.", main use case first. Set `metadata.status: draft` and whatever else the repo's conventions ask for a draft.
-4. **Smoke run.** Run the seed prompt twice, each in a fresh subagent with a clean context: once without the skill, once with it. Show the user the two outputs side by side and ask which is better. No assertions yet: they come from what the outputs reveal.
-5. **Trigger run**, for a model-invoked skill. Write `evals/trigger-queries.json` with three prompts that should load the skill and three near-misses, run each once on the model in use, and fix the description until the skill loads exactly when it should. A skill that never fires is the most common measured failure, so this check is never skipped.
+4. **Smoke run.** Run the seed prompt as the only eval, with the skill and without it, following `skill-creator`'s "Running and evaluating test cases" with two changes: no assertions yet (they come from what the outputs reveal), and the workspace as in [references/evals-format.md](references/evals-format.md). Open its viewer and ask the user which output is better.
+5. **Trigger run**, for a model-invoked skill. Write `evals/trigger-queries.json` with three prompts that should load the skill and three near-misses, and run them with `skill-creator`'s `scripts/run_eval.py` on the model in use. Fix the description until the skill loads exactly when it should. A skill that never fires is the most common measured failure, so this check is never skipped.
 6. **Start the log.** Create `evals/corrections.md` with the seed case as its first entry (format in [references/evals-format.md](references/evals-format.md)).
 
 Done when the draft exists, the user preferred the run with the skill, the trigger queries pass and the log holds the seed case. Tell the user the skill now improves through use: each time they correct it, this skill takes the correction (branch B).
@@ -41,9 +44,9 @@ Done when the draft exists, the user preferred the run with the skill, the trigg
 1. **Log the correction.** Add an entry to the skill's `evals/corrections.md`: date, prompt, what happened, what should have happened, and the lesson in one line. Ask the user to confirm the lesson before it becomes an instruction.
 2. **Ground a new rule.** When the lesson brings a rule the skill does not have yet, taste included, search before writing it: the repo's research notes, then the official docs of the tool or platform, published studies and practitioners with their own data (use the `research` skill if available). Tell the user whether what you found supports the rule, contradicts it or supports it only in part, and add the source to the skill's `sources.md`. Only when the search finds nothing, record the rule as the user's preference and name where you searched: a rule recorded as preference without a search hides whether a source exists.
 3. **Decide on a scenario.** Add a scenario to `evals/evals.json` when the failure could come back unnoticed or the rule is a discipline the agent is tempted to skip. Its prompt is the logged prompt, as reported; its assertions come from what actually happened. Keep existing scenarios as they are, even one with a similar prompt.
-4. **Run the baseline on the new scenario** with a snapshot of the current version, in a fresh subagent. It must fail at least one assertion, or the scenario tests nothing: rewrite it from the logged failure.
+4. **Run the baseline on the new scenario**: snapshot the current version and run it as `old_skill`, as `skill-creator` does when improving a skill, but alone: wait for its grade before touching SKILL.md, instead of launching it alongside the run with the change as `skill-creator` does. It must fail at least one assertion, or the scenario tests nothing: rewrite it from the logged failure.
 5. **Edit by delta.** Make the smallest change that fixes the cause, not the test case: the skill will meet prompts no scenario has. When several corrections are pending, consolidate them into one edit instead of one patch each. Never rewrite the whole skill in this branch; a rewrite goes through C.
-6. **Run with the change** every scenario whose assertions touch the edited section, plus the new one, and show the user each output next to its baseline. When the right behaviour fails an assertion because the assertion contradicts the scenario's expected output, the assertion is the bug: fix the eval and leave the skill as it is.
+6. **Run with the change** every scenario whose assertions touch the edited section, plus the new one, next to the snapshot, and grade them with `skill-creator`'s grader. Open the viewer so the user sees each output beside its baseline. When the right behaviour fails an assertion because the assertion contradicts the scenario's expected output, the assertion is the bug: fix the eval and leave the skill as it is.
 
 Done when the log entry has its confirmed lesson, every scenario run passes, and the user's verdict on the new output is recorded in its `human_feedback` (empty means good).
 
@@ -52,9 +55,10 @@ Done when the log entry has its confirmed lesson, every scenario run passes, and
 Read [references/evals-format.md](references/evals-format.md) now.
 
 1. **Check the entry condition.** For beta, the log shows at least three real uses, the latest with no new correction, and `evals/evals.json` holds at least three scenarios. For stable, the last three logged uses brought no new correction. Short of that, tell the user what is missing and stop.
-2. **Run the full baseline.** Every scenario once in a fresh subagent without the skill (or with the previous released version), and once with the current version. Save each report in the workspace.
-3. **Grade with evidence.** A pass needs evidence quoted from the output; no evidence either way is a fail. When a model judges two outputs against each other, judge each pair twice with the order swapped and keep only verdicts that agree. The decisive verdicts, and every matter of style, are the user's: show each output next to its baseline and record their verdict in `human_feedback`.
-4. **Fix and rerun.** A failure sends you to B for that scenario, then every scenario runs again.
+2. **Run the full benchmark.** Every scenario without the skill (or with the previous released version) and with the current version, following `skill-creator`'s "Running and evaluating test cases" through the aggregated benchmark and the analyst pass.
+3. **Grade with evidence.** A pass needs evidence quoted from the output; no evidence either way is a fail. When a model judges two outputs against each other (`skill-creator`'s blind comparison), judge each pair twice with the order swapped and keep only verdicts that agree. The decisive verdicts, and every matter of style, are the user's: they give them in the viewer, and you copy each into the scenario's `human_feedback`.
+4. **Tune the trigger**, for a model-invoked skill. Grow `evals/trigger-queries.json` to the size `skill-creator`'s "Description Optimization" asks for, review it with the user, and run its optimizer. Take the best description only if it keeps the form "Does X. Use when Y." and the repo's conventions.
+5. **Fix and rerun.** A failure sends you to B for that scenario, then every scenario runs again.
 
 Done when every assertion passes on every scenario, every `human_feedback` is empty, [references/checklist.md](references/checklist.md) passes, and the status moves in every place the repo's conventions list it.
 

@@ -1,5 +1,5 @@
 {
- "assertion_results": [
+ "expectations": [
   {
    "text": "The caption asks the viewer to follow and names the author's handle '@eusouosalmo' in that ask",
    "passed": false,

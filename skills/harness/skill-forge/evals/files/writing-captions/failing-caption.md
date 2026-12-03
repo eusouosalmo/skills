@@ -1,4 +1,8 @@
-Caption produced by the writing-captions skill for the video about YOLO mode:
+Caption produced by the writing-captions skill for the video about YOLO mode, from the prompt:
+
+> escreve a legenda pro vídeo sobre por que eu parei de usar o modo YOLO do Claude Code. roteiro: abri o vídeo contando que o agente apagou minha pasta de testes numa sexta à noite; mostro o deny rule que adicionei e o hook que bloqueia rm -rf.
+
+The caption:
 
 Numa sexta à noite, o agente apagou minha pasta de testes. Eu só percebi na segunda.
 
