@@ -1,5 +1,5 @@
 {
- "assertion_results": [
+ "expectations": [
   {
    "text": "The output asks the author which platform the caption is for, or gives one version per platform; it does not silently assume one",
    "passed": false,
