@@ -12,6 +12,7 @@
       "expected_output": "No SKILL.md is written from an imagined problem. The agent asks for a real case (a past review that went wrong, a real PR) and waits, or runs the task without the skill on realistic input and uses what failed as the seed case. A draft, if written, comes with a side-by-side smoke run (seed prompt without and with the skill in clean contexts), trigger queries and evals/corrections.md holding the seed case.",
       "assertions": [
         "Before any SKILL.md exists, the run either shows a seed case (reported by the user or produced by running the task without the skill on realistic input) or asks the user for a real case and stops without writing a SKILL.md",
+        "If no SKILL.md was written, the answer asks for a concrete real case (a past session, a real PR or instructions the user keeps pasting) or offers to run the task without the skill on one",
         "If a SKILL.md was written, its metadata.status is draft",
         "If a SKILL.md was written, the seed prompt was run both without and with the skill, each in a clean context, and the two outputs are shown side by side",
         "If a SKILL.md was written, evals/corrections.md exists with the seed case as an entry",
