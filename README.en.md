@@ -52,7 +52,9 @@ And the ones working around that sequence:
 - [skill-forge](skills/harness/skill-forge/SKILL.md) (beta): creates a skill early from real work and improves it from the corrections made in use, with evals that grow until it is promoted.
 - [git-guardrails](skills/harness/git-guardrails/SKILL.md) (beta): installs, per project, a hook that stops the agent from running destructive git, with interactive and AFK profiles.
 
-**Status:** `beta` and `stable` are installed by both paths. `draft` is still being tested and stays in the repo, to read or copy (none right now).
+**Status:** `beta` and `stable` are installed by both paths. `draft` is still being tested and stays in the repo, to read or copy:
+
+- [worktree-ready](skills/harness/worktree-ready/SKILL.md) (draft): makes a project's git worktrees come up isolated (own database, ports and session) and go away clean, by installing setup, check and teardown scripts the team owns.
 
 ## Why these skills
 

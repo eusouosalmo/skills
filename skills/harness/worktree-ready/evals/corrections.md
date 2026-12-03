@@ -1,0 +1,36 @@
+# Corrections
+
+Real uses of the skill, newest last (format: skill-forge's `references/evals-format.md`).
+
+## 2026-12-03: seed case, a pnpm monorepo with Postgres, done by hand without the skill
+
+- Prompt: "parallel agents run in worktrees of this repo, but every worktree shares one database and the same ports; make each worktree come up with its own and go away clean, without tying the project to a worktree tool" (a pnpm monorepo: Hono API, Vite app, Drizzle migrations, Postgres in compose, Testcontainers for integration tests, no seed).
+- What happened: the analysis and the contract were done by hand, agreed in a grilling session, and shipped as a PR in the project. Running it and a two-axis code review found these gaps in the first version:
+  1. A fresh worktree could not start: a workspace package the apps import had to be built after install.
+  2. `check` read the git upstream; a branch made from `origin/main` tracks `origin/main`, so an unpushed branch looked pushed.
+  3. `check` said "branch HEAD" on a detached worktree.
+  4. `prune` judged liveness from this clone's `git worktree list` only, and skipped worktrees whose folder was missing: a second clone on the same server, or a moved worktree, would lose its database.
+  5. A folder named `wt-template` produced the same comment as the template, and `prune` dropped its database.
+  6. `CREATE DATABASE` and `COMMENT` are separate statements: a crash between them left a database no verb could drop or reuse.
+  7. `_wip` databases were dropped by name, without a marker.
+  8. The template hash covered the whole compose file, so unrelated compose edits rebuilt it.
+  9. The rules' tests used a runner the project does not use and ran outside its CI.
+  10. The backend dev script crashed under `node --watch`: pre-existing, unrelated to the contract; it was reported apart.
+- What should have happened: the contract as it is in `references/contract.md` and `assets/node/`: install and build steps, `check` against `<remote>/<branch>`, markers that carry the checkout, a database cloned under `_wip` and renamed once marked, the hash over migrations plus the server major version, the rules' tests in the project's runner and CI, pre-existing failures told apart.
+- Lesson (confirmed by the user): the developer approves the plan before anything is written; cleanup only ever touches what this checkout marked; a fresh worktree must reach a running app, not only a database; the scripts' output is the evidence.
+- Scenario: none yet; the smoke run uses this case.
+
+## 2026-12-03: trigger run, open
+
+- Prompt: the six queries of `evals/trigger-queries.json`, 3 runs each, from a real project with worktrees.
+- What happened: the three near-misses never loaded the skill (pass), but the three should-trigger queries loaded it in 0 to 33% of runs, across three description variants. The agent starts the task itself instead of reaching for a skill.
+- What should have happened: the three should-trigger queries load the skill in most runs.
+- Lesson: pending; the description optimizer of skill-creator is the next step, with a bigger query set.
+
+## 2026-12-03: code review of the draft, before the first commit
+
+- Prompt: "lança code review, corrige" (two-axis review: the repo's standards, and the issue's decisions).
+- What happened: `detect.py` printed http URL paths (a webhook token) and raw grep lines (a password in a URL); it crashed on a commented `turbo.json`, a malformed `package.json` and a broken symlink; it read only 2-space compose files and resolved the main checkout wrong from a subfolder. `verify.py` broke on paths with spaces, kept quotes in config values, put the database password in argv, and did not check leftover env files or `_wip`. The Node template had a syntax error in `db.mjs` from generalising it, a crash window between renaming a template and marking it, and no router label. `plan.py` did not validate the config.
+- What should have happened: scripts that print no secret, survive odd projects, and are run end to end before they ship.
+- Lesson (confirmed by the user): every script and the template run end to end on a real project before a commit (`verify.py` on a branch with the template installed); reading is not enough.
+- Scenario: none yet; the fixes were checked on a fixture repo and on the seed project.

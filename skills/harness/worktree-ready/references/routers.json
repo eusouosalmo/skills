@@ -1,0 +1,38 @@
+{
+  "note": "Signatures of local HTTP routers: tools that give apps stable named URLs and pick their ports. scripts/detect.py reads this file. A router found in a project but missing here becomes a correction (evals/corrections.md) and a new entry.",
+  "routers": [
+    {
+      "name": "portless",
+      "files": ["portless.json", ".config/portless.json"],
+      "package_json_keys": ["portless"],
+      "dependencies": ["portless"],
+      "script_patterns": ["\\bportless\\b"],
+      "label_env": "PORTLESS_PREFIX",
+      "docs": "https://portless.sh/configuration"
+    },
+    {
+      "name": "caddy",
+      "files": ["Caddyfile"],
+      "compose_images": ["caddy"],
+      "docs": "https://caddyserver.com/docs/caddyfile"
+    },
+    {
+      "name": "traefik",
+      "files": ["traefik.yml", "traefik.toml"],
+      "compose_images": ["traefik"],
+      "compose_label_patterns": ["^traefik\\."],
+      "docs": "https://doc.traefik.io/traefik/providers/docker/"
+    },
+    {
+      "name": "nginx-proxy",
+      "compose_images": ["nginxproxy/nginx-proxy", "jwilder/nginx-proxy"],
+      "env_keys": ["VIRTUAL_HOST"],
+      "docs": "https://github.com/nginx-proxy/nginx-proxy"
+    },
+    {
+      "name": "localias",
+      "files": [".localias.yaml"],
+      "docs": "https://github.com/peterldowns/localias"
+    }
+  ]
+}
