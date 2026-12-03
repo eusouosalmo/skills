@@ -1,0 +1,8 @@
+[
+  { "query": "meus agentes rodam em worktrees paralelas e todas usam o mesmo banco e a mesma porta; quero que cada worktree suba isolada e seja limpa no final", "should_trigger": true },
+  { "query": "prepare this repo so each git worktree gets its own Postgres database and dev ports, with a cleanup command", "should_trigger": true },
+  { "query": "atualiza os scripts de worktree do projeto (scripts/worktree) para isolar também o Redis", "should_trigger": true },
+  { "query": "cria uma worktree nova pra eu trabalhar na feature de login", "should_trigger": false },
+  { "query": "como faço merge de uma worktree de volta no main?", "should_trigger": false },
+  { "query": "set up a docker compose file with postgres and redis for local development", "should_trigger": false }
+]

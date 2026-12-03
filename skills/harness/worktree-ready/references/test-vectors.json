@@ -1,0 +1,142 @@
+{
+  "note": "Fixed input -> output cases of the contract rules (references/contract.md). A port of the scripts to another runtime must reproduce every one. Generated from assets/node/lib.mjs.",
+  "worktreeId": [
+    {
+      "folder": "wt-f5-filtro",
+      "prefix": "wt-",
+      "host": "f5-filtro",
+      "id": "f5_filtro"
+    },
+    {
+      "folder": "WT_Notes Importação",
+      "prefix": "wt-",
+      "host": "wt-notes-importa-o",
+      "id": "wt_notes_importa_o"
+    },
+    {
+      "folder": "app.wt-PROJ-205",
+      "prefix": "app.wt-",
+      "host": "proj-205",
+      "id": "proj_205"
+    },
+    {
+      "folder": "wt-123",
+      "prefix": "wt-",
+      "host": "w123",
+      "id": "w123"
+    },
+    {
+      "folder": "wt-research-competitor-imports-exports-v2",
+      "prefix": "wt-",
+      "host": "research-competitor-i-d1ec74b5",
+      "id": "research_competitor_i_d1ec74b5"
+    },
+    {
+      "folder": "feature/login",
+      "prefix": "",
+      "host": "feature-login",
+      "id": "feature_login"
+    }
+  ],
+  "databaseName": [
+    {
+      "prefix": "shop",
+      "id": "f5_filtro",
+      "out": "shop_wt_f5_filtro"
+    }
+  ],
+  "templateName": [
+    {
+      "prefix": "shop",
+      "hash": "0123456789abcdef",
+      "out": "shop_tpl_0123456789abcdef"
+    }
+  ],
+  "checkoutKey": [
+    {
+      "path": "/home/u/dev/shop",
+      "out": "1a5293be"
+    },
+    {
+      "path": "/home/u/dev/shop-2",
+      "out": "306d5088"
+    }
+  ],
+  "markers": {
+    "worktree": "worktree-ready:shop:a1b2c3d4:f5_filtro",
+    "template": "worktree-ready:shop:template",
+    "templateWip": "worktree-ready:shop:template-wip"
+  },
+  "inputsHash": [
+    {
+      "files": [
+        {
+          "path": "m/0001.sql",
+          "content": "create table a();"
+        },
+        {
+          "path": "m/0002.sql",
+          "content": "create table b();"
+        },
+        {
+          "path": "<postgres major>",
+          "content": "16"
+        }
+      ],
+      "out": "6506bb8fac5d22e6"
+    }
+  ],
+  "startSlot": [
+    {
+      "id": "f5_filtro",
+      "slots": 50,
+      "out": 12
+    },
+    {
+      "id": "verify_b",
+      "slots": 50,
+      "out": 10
+    },
+    {
+      "id": "worktree_isolation",
+      "slots": 50,
+      "out": 41
+    }
+  ],
+  "slotPorts": [
+    {
+      "slot": 6,
+      "base": 4010,
+      "block": 10,
+      "names": [
+        "backend",
+        "frontend"
+      ],
+      "out": {
+        "backend": 4070,
+        "frontend": 4071
+      }
+    }
+  ],
+  "pickSlot": [
+    {
+      "id": "f5_filtro",
+      "slots": 5,
+      "taken": [
+        2
+      ],
+      "busy": [
+        3
+      ],
+      "out": 4
+    }
+  ],
+  "nameTooLong": [
+    {
+      "prefix": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "id": "yyyyyyyyyyyyyyyyyyyy",
+      "fn": "databaseName",
+      "out": "error: longer than 63 bytes"
+    }
+  ]
+}
