@@ -12,6 +12,7 @@ import {
   setEnv,
   slotPorts,
   startSlot,
+  takenSlots,
   templateMarker,
   templateName,
   templateWipMarker,
@@ -104,6 +105,16 @@ test('pickSlot skips taken and busy slots, wrapping around', async () => {
   await assert.rejects(
     pickSlot({ id: 'x', slots: 2, taken: new Set(), isFree: async () => false })
   );
+});
+
+test('takenSlots ignores a slot recorded by a copied state env', () => {
+  const taken = takenSlots([
+    { id: 'a', state: { WT_ID: 'a', WT_SLOT: '3' } },
+    { id: 'b', state: { WT_ID: 'a', WT_SLOT: '3' } },
+    { id: 'c', state: { WT_ID: 'c', WT_SLOT: '0' } },
+    { id: 'd', state: {} },
+  ]);
+  assert.deepEqual([...taken].sort(), [0, 3]);
 });
 
 test('slotPorts gives one port per name and stays below the ephemeral range', () => {
