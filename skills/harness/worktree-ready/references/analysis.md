@@ -11,7 +11,8 @@ Go through every layer below, starting from `scripts/detect.py`'s JSON, then rea
 | Databases | `stateful_services`, `connection_urls`, migrations | Database per worktree from a template; schema or container fallback ([contract.md](contract.md)) |
 | Cache, queues, search, object storage | `stateful_services`, URLs with `redis://`, `amqp://` and the like | Redis index or key prefix; container per worktree for the rest |
 | App ports | `ports`, `localhost_urls`, framework defaults (Vite 5173, Next 3000, Django 8000, Rails 3000) | Slot ports, written where the framework reads them |
-| Cross-app URLs | `localhost_urls` (API URL in the frontend env, CORS origins, auth base URL) | Rewritten in the worktree env with the worktree host and ports |
+| Cross-app URLs | `localhost_urls` (API URL in the frontend env, CORS origins, auth base URL) | Rewritten in the worktree env, by the host rule in [contract.md](contract.md) "Ports and hosts" |
+| Runtime and driver | `runtimes`, `db_drivers` | The scripts' language and driver, a phase 3 decision |
 | Browser session | `cookie_keys`, auth config (cookie domain, cookie prefix) | `<host>.localhost`; drop any cookie domain in the worktree env |
 | Local router | `routers.known`, `routers.named_host_hints` | Let it place its apps; align its worktree label |
 | Fixed container names and ports | `fixed_names_and_ports` | Shared server stays fixed and owned by the main checkout; per-worktree containers lose `container_name` |

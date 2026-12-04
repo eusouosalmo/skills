@@ -129,8 +129,67 @@ def task_runner(root):
     return found
 
 
+DRIVERS = {
+    "pg": "postgres", "postgres": "postgres", "@neondatabase/serverless": "postgres", "pg-promise": "postgres",
+    "mysql2": "mysql", "mysql": "mysql", "mariadb": "mysql", "better-sqlite3": "sqlite", "sqlite3": "sqlite",
+    "@libsql/client": "sqlite", "mongodb": "mongodb", "mongoose": "mongodb", "ioredis": "redis", "redis": "redis",
+    "psycopg": "postgres", "psycopg2": "postgres", "psycopg2-binary": "postgres", "asyncpg": "postgres",
+    "pymysql": "mysql", "mysqlclient": "mysql", "pymongo": "mongodb",
+}
+
+
+GO_DRIVERS = {
+    "github.com/jackc/pgx": "postgres", "github.com/lib/pq": "postgres", "github.com/go-sql-driver/mysql": "mysql",
+    "github.com/mattn/go-sqlite3": "sqlite", "modernc.org/sqlite": "sqlite", "go.mongodb.org/mongo-driver": "mongodb",
+    "github.com/redis/go-redis": "redis",
+}
+RUBY_DRIVERS = {"pg": "postgres", "mysql2": "mysql", "sqlite3": "sqlite", "mongoid": "mongodb", "mongo": "mongodb", "redis": "redis"}
+
+
+def url_engine(root):
+    """The engine a project's DATABASE_URL names, from its env files: what a multi-engine driver talks to."""
+    for env in env_facts(root):
+        info = env["connection_urls"].get("DATABASE_URL")
+        if info:
+            scheme = info["scheme"]
+            return "postgres" if scheme.startswith("postgres") else "mysql" if scheme in ("mysql", "mariadb") else scheme
+    return None
+
+
+def db_drivers(root):
+    """Database drivers the code depends on, across workspaces and languages: picks the template or the port."""
+    found = set()
+    for path in walk(root):
+        if path.name == "package.json":
+            pkg = load_json(path)
+            for dep in {**pkg.get("dependencies", {}), **pkg.get("devDependencies", {})}:
+                if dep in DRIVERS:
+                    found.add((dep, DRIVERS[dep], rel(root, path)))
+        elif path.name in ("pyproject.toml", "requirements.txt"):
+            # Dependencies are quoted strings in pyproject.toml and line starts in requirements.txt.
+            pattern = r"[\"']([A-Za-z0-9_.-]+)" if path.name == "pyproject.toml" else r"^\s*([A-Za-z0-9_.-]+)"
+            for dep in re.findall(pattern, read(path), re.M):
+                if dep.lower() in DRIVERS:
+                    found.add((dep.lower(), DRIVERS[dep.lower()], rel(root, path)))
+        elif path.name == "go.mod":
+            for module, engine in GO_DRIVERS.items():
+                if module in read(path):
+                    found.add((module, engine, rel(root, path)))
+        elif path.name == "Gemfile":
+            for gem in re.findall(r"^\s*gem\s+[\"']([A-Za-z0-9_.-]+)", read(path), re.M):
+                if gem in RUBY_DRIVERS:
+                    found.add((gem, RUBY_DRIVERS[gem], rel(root, path)))
+    bun_sql = r"import\s*\{[^}]*\bSQL\b[^}]*\}\s*from\s*[\"']bun[\"']|\bnew SQL\(|\bBun\.sql\b"
+    if grep_files(root, {".ts", ".js", ".mjs"}, bun_sql, 1):
+        # Bun.SQL speaks Postgres, MySQL and SQLite: the DATABASE_URL scheme says which.
+        found.add(("Bun.SQL", url_engine(root) or "unknown (check DATABASE_URL)", "code"))
+    return [{"driver": d, "engine": e, "where": w} for d, e, w in sorted(found)]
+
+
 def runtimes(root):
     out = {}
+    if any(p.name in ("bun.lock", "bun.lockb", "bunfig.toml") for p in walk(root)):
+        out["bun"] = True
     if (root / "package.json").exists():
         out["node"] = read(root / ".nvmrc").strip() or read(root / ".node-version").strip() or True
     if (root / "pyproject.toml").exists() or (root / "requirements.txt").exists():
@@ -434,6 +493,7 @@ def main():
         "git": git_facts(root),
         "task_runners": task_runner(root),
         "runtimes": runtimes(root),
+        "db_drivers": db_drivers(root),
         "compose": printable_compose(compose),
         "stateful_services": stateful,
         "fixed_names_and_ports": fixed,

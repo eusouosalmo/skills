@@ -50,6 +50,9 @@ test('database and template names, with the 63-byte limit', () => {
 });
 
 test('markers say who made a database', () => {
+  assert.equal(templateMarker('shop'), 'worktree-ready:shop:template');
+  assert.equal(templateWipMarker('shop'), 'worktree-ready:shop:template-wip');
+  assert.equal(worktreeMarker('shop', 'a1b2c3d4', 'f5_filtro'), 'worktree-ready:shop:a1b2c3d4:f5_filtro');
   const marker = worktreeMarker('shop', 'a1b2c3d4', 'f5_filtro');
   assert.deepEqual(parseMarker('shop', marker), {
     kind: 'worktree',
