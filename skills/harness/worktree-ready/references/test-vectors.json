@@ -131,6 +131,41 @@
       "out": 4
     }
   ],
+  "takenSlots": [
+    {
+      "worktrees": [
+        {
+          "id": "a",
+          "state": {
+            "WT_ID": "a",
+            "WT_SLOT": "3"
+          }
+        },
+        {
+          "id": "b",
+          "state": {
+            "WT_ID": "a",
+            "WT_SLOT": "3"
+          }
+        },
+        {
+          "id": "c",
+          "state": {
+            "WT_ID": "c",
+            "WT_SLOT": "0"
+          }
+        },
+        {
+          "id": "d",
+          "state": {}
+        }
+      ],
+      "out": [
+        0,
+        3
+      ]
+    }
+  ],
   "nameTooLong": [
     {
       "prefix": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",

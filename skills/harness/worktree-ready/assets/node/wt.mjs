@@ -15,6 +15,7 @@ import {
   parseMarker,
   pickSlot,
   slotPorts,
+  takenSlots,
   templateMarker,
   templateName,
   templateWipMarker,
@@ -138,10 +139,10 @@ async function currentTemplate(db) {
 }
 
 /** Drops a leftover _wip only when the contract made it (or a crash came before its marker). */
-async function dropLeftover(db, name, marker) {
+async function dropLeftover(db, name, markers) {
   const leftover = await db.find(name);
   if (!leftover) return;
-  if (leftover.comment && leftover.comment !== marker) {
+  if (leftover.comment && !markers.includes(leftover.comment)) {
     fail(`${name} exists but was not created by this contract`);
   }
   await db.drop(name);
@@ -158,7 +159,8 @@ async function ensureTemplate(db, { rebuild = false } = {}) {
 
   const wip = wipName(tpl);
   log(`building template ${tpl}`);
-  await dropLeftover(db, wip, templateWipMarker(config.prefix));
+  // A crash after the final marker leaves the _wip with the template marker: also ours.
+  await dropLeftover(db, wip, [templateWipMarker(config.prefix), templateMarker(config.prefix)]);
   await db.create(wip, { marker: templateWipMarker(config.prefix) });
   const env = { DATABASE_URL: withDatabase(adminUrl(), wip) };
   run(config.migrate, { env });
@@ -206,12 +208,7 @@ function portFree(port) {
 
 async function choosePorts(id, others, state) {
   const { base, slots, block, names } = config.ports;
-  const taken = new Set(
-    others
-      .map((w) => w.state.WT_SLOT)
-      .filter(Boolean)
-      .map(Number)
-  );
+  const taken = takenSlots(others);
   const recorded = state.WT_ID === id && state.WT_SLOT !== undefined ? Number(state.WT_SLOT) : null;
   const slot =
     recorded !== null && !taken.has(recorded)
@@ -250,7 +247,9 @@ async function setup() {
     const twin = others.find((w) => w.id === id);
     if (twin) fail(`worktree ${twin.path} has the same id "${id}"; rename one of the folders`);
     if (state.WT_ID && state.WT_ID !== id) {
-      log(`${config.stateEnv} records id "${state.WT_ID}" (copied from another worktree?): rewriting it`);
+      log(
+        `${config.stateEnv} records id "${state.WT_ID}" (copied from another worktree?): rewriting it`
+      );
     }
 
     await prune(db);
@@ -263,7 +262,7 @@ async function setup() {
       log(`creating ${name} from ${current}`);
       // Cloned under a _wip name and renamed once marked, so a crash never leaves an unmarked database.
       const wip = wipName(name);
-      await dropLeftover(db, wip, marker);
+      await dropLeftover(db, wip, [marker]);
       await db.create(wip, { template: current, marker });
       await db.rename(wip, name);
     } else if (state.WT_TEMPLATE !== current) {

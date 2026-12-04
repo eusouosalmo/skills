@@ -77,6 +77,18 @@ export function inputsHash(files) {
   return h.digest('hex').slice(0, 16);
 }
 
+/**
+ * Slots other worktrees recorded for themselves. A state env copied from another worktree
+ * (`WT_ID` differs from the folder's id) records someone else's slot, so it does not count.
+ * `worktrees` is a list of { id, state }.
+ */
+export const takenSlots = (worktrees) =>
+  new Set(
+    worktrees
+      .filter((w) => w.state.WT_ID === w.id && w.state.WT_SLOT !== undefined)
+      .map((w) => Number(w.state.WT_SLOT))
+  );
+
 export const startSlot = (id, slots) => parseInt(sha256(id).slice(0, 8), 16) % slots;
 
 /**

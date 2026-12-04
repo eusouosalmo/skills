@@ -42,3 +42,11 @@ Real uses of the skill, newest last (format: skill-forge's `references/evals-for
 - What should have happened: most should-trigger queries load the skill; since the agent explores before loading anything, the description is not the lever.
 - Lesson (pending the user's confirmation): reach the skill through pointers where the work starts (the project's AGENTS.md and a setup skill that names it), not through a longer description.
 - Scenario: the 20 queries now live in `evals/trigger-queries.json`. After the run, review swapped one near-miss that shared nothing with the skill (a database migration) for one about worktrees against separate clones.
+
+## 2026-12-03: post-merge review of the seed project's update, two template bugs
+
+- Prompt: "roda code review ... e já aplica as correções" on the seed project's PR that copied this template.
+- What happened: a crash between writing the template marker and the rename left `<tpl>_wip` with the template marker, which `template` refused to drop (and `--rebuild` had already dropped the real template); a state env copied from worktree A into B made B's slot count as taken, so A lost its own slot on the next setup.
+- What should have happened: a leftover `_wip` with either template marker is ours; only slots a worktree recorded for itself are taken.
+- Lesson: every crash point of the build sequence gets traced, not only the one the change targets; slot ownership follows the same id rule as everything else.
+- Scenario: none; `takenSlots` has a unit test and a test vector, and the crash path was reproduced against a real server.
