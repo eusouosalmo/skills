@@ -1,5 +1,5 @@
 // Postgres side of the worktree contract: admin connection, server-wide lock, marked databases.
-// Bun.SQL, the driver the API already uses (ADR-0028).
+// Bun.SQL as the Postgres driver (Bun.SQL also speaks MySQL and SQLite; this adapter is Postgres).
 
 import { SQL } from "bun";
 

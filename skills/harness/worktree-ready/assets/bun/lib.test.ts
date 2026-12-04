@@ -55,6 +55,8 @@ test("checkoutKey separates clones", () => {
 });
 
 test("markers say who made a database", () => {
+  expect(templateMarker("shop")).toBe("worktree-ready:shop:template");
+  expect(templateWipMarker("shop")).toBe("worktree-ready:shop:template-wip");
   expect(worktreeMarker("shop", "a1b2c3d4", "f5_filtro")).toBe(
     "worktree-ready:shop:a1b2c3d4:f5_filtro",
   );
@@ -144,26 +146,27 @@ test("withDatabase keeps server and credentials", () => {
   );
 });
 
-test("prunable drops only what this checkout or the templates left behind", () => {
+test("prunable: the test vectors' cases", () => {
   const base = {
     prefix: "shop",
     checkout: "a1b2c3d4",
-    liveIds: new Set(["f5_filtro", "feature_wip"]),
-    keepTemplates: new Set(["shop_tpl_current"]),
+    liveIds: new Set(["feature_wip", "feature"]),
+    keepTemplates: new Set(["shop_tpl_1"]),
   };
-  const drops = (name: string, comment: string | null): boolean =>
-    prunable({ ...base, database: { name, comment } });
-  const mine = (id: string) => worktreeMarker("shop", "a1b2c3d4", id);
-
-  expect(drops("shop_wt_f5_filtro", mine("f5_filtro"))).toBe(false);
-  expect(drops("shop_wt_f5_filtro_wip", mine("f5_filtro"))).toBe(true);
-  expect(drops("shop_wt_gone", mine("gone"))).toBe(true);
-  // A live worktree whose id ends in "_wip" keeps its database.
-  expect(drops("shop_wt_feature_wip", mine("feature_wip"))).toBe(false);
-  expect(drops("shop_wt_gone", worktreeMarker("shop", "99999999", "gone"))).toBe(false);
-  expect(drops("shop_tpl_current", templateMarker("shop"))).toBe(false);
-  expect(drops("shop_tpl_old", templateMarker("shop"))).toBe(true);
-  expect(drops("shop_tpl_current_wip", templateMarker("shop"))).toBe(true);
-  expect(drops("shop_tpl_any_wip", templateWipMarker("shop"))).toBe(true);
-  expect(drops("shop", null)).toBe(false);
+  const long = "x".repeat(60);
+  const cases: [string, string | null, boolean][] = [
+    ["shop_wt_feature_wip", worktreeMarker("shop", "a1b2c3d4", "feature_wip"), false],
+    ["shop_wt_feature_wip", worktreeMarker("shop", "a1b2c3d4", "feature"), true],
+    ["shop_wt_gone", worktreeMarker("shop", "a1b2c3d4", "gone"), true],
+    ["shop_wt_gone", worktreeMarker("shop", "ffffffff", "gone"), false],
+    ["shop_dev", null, false],
+    ["shop_tpl_1", templateMarker("shop"), false],
+    ["shop_tpl_0", templateMarker("shop"), true],
+    ["shop_tpl_1_wip", templateWipMarker("shop"), true],
+    // An id near the 63-byte limit (a database from an older version) never makes prune throw.
+    [`shop_wt_${long}`, worktreeMarker("shop", "a1b2c3d4", long), true],
+  ];
+  for (const [name, comment, out] of cases) {
+    expect(prunable({ ...base, database: { name, comment } })).toBe(out);
+  }
 });

@@ -245,7 +245,7 @@ async function setup(): Promise<void> {
   const marker = worktreeMarker(config.prefix, checkout, id);
   const state = stateOf(wtRoot);
   // A state env copied from another worktree records that worktree's template, not this one's.
-  const recorded = state.WT_ID === id ? state : {};
+  const ownState = state.WT_ID === id ? state : {};
   const tpl = await admin(async (db) => {
     // Inside the lock, so two setups of same-id folders cannot race past it.
     const twin = others.find((w) => w.id === id);
@@ -268,7 +268,7 @@ async function setup(): Promise<void> {
       await dropLeftover(db, wip, [marker]);
       await db.create(wip, { template: current, marker });
       await db.rename(wip, name);
-    } else if (recorded.WT_TEMPLATE !== current) {
+    } else if (ownState.WT_TEMPLATE !== current) {
       log(`${name} was made from another template: applying the missing migrations`);
       run(config.migrate, { env: { DATABASE_URL: withDatabase(adminUrl(), name) } });
     }

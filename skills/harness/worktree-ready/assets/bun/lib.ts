@@ -94,7 +94,8 @@ export function prunable(input: {
   if (m?.kind === "template") return !keepTemplates.has(database.name);
   if (m?.kind !== "worktree" || m.checkout !== checkout) return false;
   // Compare with the exact _wip name: a worktree whose id ends in "_wip" is not a leftover.
-  return !liveIds.has(m.id) || database.name === wipName(databaseName(prefix, m.id));
+  // Built unchecked: an id near the length limit must not make prune throw.
+  return !liveIds.has(m.id) || database.name === `${prefix}_wt_${m.id}_wip`;
 }
 
 export type InputFile = { path: string; content: string | Uint8Array };

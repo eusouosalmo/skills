@@ -12,9 +12,9 @@ Exposed through the project's task runner with a `wt:` prefix (`pnpm wt:setup`, 
 
 | Verb | Does | Refuses when |
 | --- | --- | --- |
-| `setup` | Install and build, start the shared server, prune, ensure the template, clone the worktree database, pick ports, write the worktree env. Safe to run again. | Run in the main checkout; another worktree has the same id; a database with the worktree's name carries another marker. |
+| `setup` | Install and build, start the shared server, prune, ensure the template, clone the worktree's resource, pick ports, write the worktree env. Safe to run again. | Run in the main checkout; another worktree has the same id; a database with the worktree's name carries another marker. |
 | `check` | Says whether the worktree can go. | Uncommitted changes; detached HEAD; branch never pushed to `<remote>/<branch>`; commits not pushed there; no PR for the branch (any state); `gh` missing. It fails closed. |
-| `teardown` | `check` (skipped by `--force`), drop the worktree's marked databases, delete the files the env hook wrote. | `check` fails. |
+| `teardown` | `check` (skipped by `--force`), drop the worktree's marked resources, delete the files the env hook wrote. | `check` fails. |
 | `prune` | Drop what this checkout marked for worktrees git no longer lists (ids from the listed folders, never from a recorded `WT_ID`, which may be copied), templates no live worktree records, and `_wip` leftovers matched by their exact name. Its own verb, so cleanup runs without a worktree to tear down. | Nothing: it only drops marked databases. |
 | `template` | Ensure the current template; `--rebuild` makes it again. | |
 | `test` | Runs the rules' fixed cases in the project's test runner, inside its unit tests and CI. | |
@@ -40,7 +40,7 @@ A **resource** is what the adapter makes per worktree: a database, a schema, a S
 
 - Teardown and prune drop only resources whose marker they parse, and prune only this checkout's worktree resources. A resource without a marker is never dropped, except a `_wip` with this worktree's exact name during its own setup (a crash came between create and mark).
 - A worktree whose id ends in `_wip` is not a leftover: a leftover is the exact `<prefix>_wt_<id>_wip` of the id in its marker.
-- Names respect the engine's limit (Postgres: 63 bytes); every generated name is checked against it.
+- Names respect the engine's length limit (its adapter page says which); every generated name is checked against it.
 
 ## Template and clone
 
@@ -56,9 +56,9 @@ The engine-free lifecycle; each adapter says how it does each step.
 
 - **Slot**: start at `int(sha256(id)[0:8], 16) % WT_PORT_SLOTS`, skip slots other worktrees recorded and slots with any busy port, wrap around. A recorded slot is kept while its `WT_ID` matches; a slot recorded in a state env copied from another worktree (its `WT_ID` differs from its folder's id) is not counted as taken. A hash alone collides: about 35% for 30 worktrees in 1000 blocks.
 - **Ports**: `WT_PORT_BASE + slot * WT_PORT_BLOCK + i`, one per name in `WT_PORT_NAMES`, all below 32768 (the Linux ephemeral range starts there).
-- **Hosts**: what the browser opens is `http://<host>.localhost:<port>`; what one server calls on another is `http://localhost:<port>`, because some runtimes (workerd) do not resolve `*.localhost`. The browser's host is what keeps sessions apart: Browsers resolve `*.localhost` to loopback, and a cookie without `Domain` stays on its host, so sessions stay apart. Ports alone do not separate cookies (RFC 6265, section 8.5). Any `COOKIE_DOMAIN`-style setting is removed in the worktree env.
+- **Hosts**: what the browser opens is `http://<host>.localhost:<port>`; what one server calls on another is `http://localhost:<port>`, because some runtimes (workerd) do not resolve `*.localhost`. Browsers resolve `*.localhost` to loopback, and a cookie without `Domain` stays on its host, so the browser's host keeps sessions apart. Ports alone do not separate cookies (RFC 6265, section 8.5). Any `COOKIE_DOMAIN`-style setting is removed in the worktree env.
 - **Router**: when a local router places an app (see [routers.json](routers.json)), that app gets no port name in `WT_PORT_NAMES`; `WT_ROUTER_LABEL_ENV` (portless: `PORTLESS_PREFIX`) is written to the state env with the worktree host, instead of editing the team's router config. Apps with fixed ports behind the router still get slot ports.
-- `CONDUCTOR_PORT`, when set, is the block of 10 Conductor already reserved: a project that uses Conductor takes it as its ports instead of a slot (not in the Node template yet).
+- `CONDUCTOR_PORT`, when set, is the block of 10 Conductor already reserved: a project that uses Conductor takes it as its ports instead of a slot (not in the templates yet).
 
 ## Env
 
@@ -78,7 +78,7 @@ The engine-free lifecycle; each adapter says how it does each step.
 | --- | --- |
 | `WT_PREFIX` | Prefix of every resource |
 | `WT_FOLDER_PREFIX` | Part of the folder name left out of the id |
-| `WT_DB_ADMIN_ENV` | Main checkout env files, in order, with the shared server's `DATABASE_URL` |
+| `WT_DB_ADMIN_ENV` | Main checkout env files, in order, whose `DATABASE_URL` (or the engine's equivalent) reaches the shared server |
 | `WT_DB_START` | Starts the shared server, run from the main checkout |
 | `WT_TEMPLATE_INPUTS` | Files and folders hashed into the template name |
 | `WT_MIGRATE`, `WT_SEED` | Run against `$DATABASE_URL`; empty seed means none |
