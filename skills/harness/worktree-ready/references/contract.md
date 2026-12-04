@@ -11,7 +11,7 @@ Exposed through the project's task runner with a `wt:` prefix (`pnpm wt:setup`, 
 | `setup` | Install and build, start the shared server, prune, ensure the template, clone the worktree database, pick ports, write the worktree env. Safe to run again. | Run in the main checkout; another worktree has the same id; a database with the worktree's name carries another marker. |
 | `check` | Says whether the worktree can go. | Uncommitted changes; detached HEAD; branch never pushed to `<remote>/<branch>`; commits not pushed there; no PR for the branch (any state); `gh` missing. It fails closed. |
 | `teardown` | `check` (skipped by `--force`), drop the worktree's marked databases, delete the files the env hook wrote. | `check` fails. |
-| `prune` | Drop what this checkout marked for worktrees git no longer lists, templates no live worktree records, every marked `_wip`. Its own verb, so cleanup runs without a worktree to tear down. | Nothing: it only drops marked databases. |
+| `prune` | Drop what this checkout marked for worktrees git no longer lists (ids from the listed folders, never from a recorded `WT_ID`, which may be copied), templates no live worktree records, and `_wip` leftovers matched by their exact name. Its own verb, so cleanup runs without a worktree to tear down. | Nothing: it only drops marked databases. |
 | `template` | Ensure the current template; `--rebuild` makes it again. | |
 | `test` | Runs the rules' fixed cases in the project's test runner, inside its unit tests and CI. | |
 
@@ -34,6 +34,7 @@ Exposed through the project's task runner with a `wt:` prefix (`pnpm wt:setup`, 
 
 - Every generated name is checked to fit 63 bytes: Postgres truncates longer identifiers with only a NOTICE, so two long names could become one database.
 - A clone does not copy the comment, GRANTs or `ALTER DATABASE SET`: the marker is written after every create.
+- A worktree whose id ends in `_wip` is not a leftover: a leftover is the exact `<prefix>_wt_<id>_wip` of the id in its marker.
 - Teardown and prune drop only databases whose marker they parse, and prune only this checkout's worktree databases. A database without a marker is never dropped, except a `_wip` with this worktree's exact name during its own setup (a crash came between create and comment).
 
 ## Template
@@ -41,7 +42,7 @@ Exposed through the project's task runner with a `wt:` prefix (`pnpm wt:setup`, 
 - **Inputs**: the files in `WT_TEMPLATE_INPUTS` (migrations, seed scripts) plus the server's major version, hashed together (path and content, order-free) into 16 hex.
 - **Build**, under the lock: drop a leftover `<tpl>_wip`, create it with the work-in-progress marker, run `WT_MIGRATE` then `WT_SEED` with `DATABASE_URL` pointing at it, write the template marker, rename to `<tpl>`, set `IS_TEMPLATE true ALLOW_CONNECTIONS false`. A crash leaves either a marked `_wip` (with either template marker, so `template` and `setup` both drop it) or a template not yet flagged, which setup drops and rebuilds. Nobody can connect to a finished template, so an open session never blocks a clone (Postgres refuses `CREATE DATABASE ... TEMPLATE` while any session is connected to the template).
 - **Clone**, under the lock: `CREATE DATABASE <name>_wip TEMPLATE <tpl>`, write the marker, rename to `<name>`. A crash leaves at most a marked `_wip`.
-- **Stale**: when the worktree database exists and its recorded `WT_TEMPLATE` differs from the current one (or is missing), setup runs `WT_MIGRATE` on it and says so. It never rebuilds a template on its own when the seed is expensive: `template --rebuild` is explicit.
+- **Stale**: when the worktree database exists and its recorded `WT_TEMPLATE` differs from the current one (or is missing, or comes from a state env copied from another worktree, whose `WT_ID` differs from the folder's id), setup runs `WT_MIGRATE` on it and says so. It never rebuilds a template on its own when the seed is expensive: `template --rebuild` is explicit.
 - **Lock**: `pg_advisory_lock(hashtext('worktree-ready:<prefix>'))` on the maintenance database `postgres`, taken by every verb that writes. Advisory locks are per database, so every caller must use the same one.
 - Keep the default `WAL_LOG` clone strategy; `FILE_COPY` costs two checkpoints per clone.
 

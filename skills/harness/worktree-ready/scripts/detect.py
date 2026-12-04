@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 SKIP_DIRS = {"node_modules", ".git", "dist", "build", ".next", ".turbo", ".venv", "venv", "__pycache__", "vendor", "coverage"}
-MAX_DEPTH = 4
+MAX_DEPTH = 25  # a guard only; symlinked folders are never followed
 SKILL_DIR = Path(__file__).resolve().parent.parent
 
 
@@ -26,8 +26,8 @@ def walk(root, depth=0):
     except OSError:
         return
     for entry in entries:
-        if entry.is_symlink() and not entry.exists():
-            continue
+        if entry.is_symlink() and (entry.is_dir() or not entry.exists()):
+            continue  # a symlinked folder can loop back into the tree; a dangling link has nothing
         if entry.is_dir():
             if entry.name not in SKIP_DIRS and not entry.name.startswith(".claude"):
                 yield from walk(entry, depth + 1)
@@ -254,8 +254,12 @@ def describe_url(value):
     return info
 
 
+ENV_FILE = re.compile(r"^(\.env.*|.*\.env|\.dev\.vars.*)$")
+
+
 def env_files(root):
-    return [p for p in walk(root) if p.name.startswith(".env") or p.name.endswith(".env")]
+    """Every env file kind: dotenv (.env*, *.env, direnv's .envrc among them) and wrangler (.dev.vars*)."""
+    return [p for p in walk(root) if ENV_FILE.match(p.name)]
 
 
 def env_facts(root):
