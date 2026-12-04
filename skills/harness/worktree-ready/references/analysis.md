@@ -15,6 +15,7 @@ Go through every layer below, starting from `scripts/detect.py`'s JSON, then rea
 | Runtime and driver | `runtimes`, `db_drivers` | The scripts' language and driver, a phase 3 decision |
 | Browser session | `cookie_keys`, auth config (cookie domain, cookie prefix) | `<host>.localhost`; drop any cookie domain in the worktree env |
 | Local router | `routers.known`, `routers.named_host_hints` | Let it place its apps; align its worktree label |
+| Database port shared across projects | `host_port_clashes` | The shared server moves to a host port only this project uses (the engine's default, such as 5432, is taken by whichever project starts first); the env examples, docs and fallbacks follow |
 | Fixed container names and ports | `fixed_names_and_ports` | Shared server stays fixed and owned by the main checkout; per-worktree containers lose `container_name` |
 | Test databases | `tests` | Suffix per worktree, or already isolated by Testcontainers |
 | Git hooks that hit a database | `git_hooks.runs_tests` plus what those tests connect to | Hook loads the worktree env |

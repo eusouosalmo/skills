@@ -73,3 +73,11 @@ Real uses of the skill, newest last (format: skill-forge's `references/evals-for
 - What should have happened: a leftover is the exact `_wip` name of the id in its marker, built without the length check; live ids come only from the folders git lists; only this worktree's own state counts; detect never follows a symlinked folder.
 - Lesson: every rule that reads a recorded value asks whose value it is (this worktree's own, or a copy).
 - Scenario: none; `prunable` has 9 fixed cases in the test vectors.
+
+## 2026-12-04: two projects on one machine wanted the same database port
+
+- Prompt: "registra e muda o bananafi pra 5435" (after another project's compose took host port 5432 and the first pilot's database container was stopped to free it).
+- What happened: the first pilot's shared server published the engine's default port (5432). Another project on the same machine started its own database on 5432; the first one had to stop, and its `wt:setup` would have reached the other project's server with the wrong credentials. The second pilot had already moved to 5433 for this reason.
+- What should have happened: the analysis flags a stateful service on the engine's default host port, or on a port another compose project publishes, and the plan moves the shared server to a port only this project uses.
+- Lesson (confirmed by the user): the shared database server gets a host port unique to the project, never the engine's default.
+- Scenario: none; `detect.py` reports `host_port_clashes`.

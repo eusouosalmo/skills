@@ -472,6 +472,46 @@ def main_env(root):
     return [f for f in env_facts(main_root) if not f["tracked"]]
 
 
+DEFAULT_DB_PORTS = {5432: "postgres", 3306: "mysql", 27017: "mongodb", 6379: "redis"}
+
+
+def host_port_clashes(root, stateful, compose):
+    """Host ports of the project's stateful services that another project on this machine also wants:
+    an engine's default port (any project may bind it) or a port a container from another compose
+    project publishes right now."""
+    # Compose names a project after the folder of its file unless the file sets `name:`; the main
+    # checkout's folder counts too, since a worktree's shared server is started from there.
+    common = git(root, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    roots = {root} | ({Path(common).resolve().parent} if common else set())
+    own = {c["project_name"] for c in compose if c["project_name"]}
+    own |= {(r / c["file"]).parent.name for r in roots for c in compose}
+    others = {}
+    r = subprocess.run(
+        ["docker", "ps", "-a", "--format", '{{.Names}}|{{.Ports}}|{{.Label "com.docker.compose.project"}}'],
+        capture_output=True, text=True,
+    )
+    for line in r.stdout.splitlines() if r.returncode == 0 else []:
+        name, ports, owner = (line.split("|") + ["", ""])[:3]
+        if owner and owner not in own:
+            for port in re.findall(r":(\d+)->", ports):
+                others.setdefault(int(port), set()).add(name)
+    clashes = []
+    for service in stateful:
+        for mapping in service["ports"]:
+            m = re.match(r"^(?:[\d.]+:)?(\d+):\d+", mapping)
+            if not m:
+                continue
+            port = int(m.group(1))
+            reasons = []
+            if port in DEFAULT_DB_PORTS:
+                reasons.append(f"default port of {DEFAULT_DB_PORTS[port]}: other projects on the machine may bind it")
+            if port in others:
+                reasons.append(f"also published by: {', '.join(sorted(others[port]))}")
+            if reasons:
+                clashes.append({"service": service["service"], "host_port": port, "why": reasons})
+    return clashes
+
+
 def main():
     root = Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
     compose = compose_facts(root)
@@ -497,6 +537,7 @@ def main():
         "compose": printable_compose(compose),
         "stateful_services": stateful,
         "fixed_names_and_ports": fixed,
+        "host_port_clashes": host_port_clashes(root, stateful, compose),
         "env_files": env_facts(root),
         # Untracked env files live in the main checkout only; a worktree starts with the examples.
         "main_checkout_env_files": main_env(root),
