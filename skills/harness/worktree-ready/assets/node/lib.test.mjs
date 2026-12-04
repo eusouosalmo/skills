@@ -9,6 +9,7 @@ import {
   parseEnv,
   parseMarker,
   pickSlot,
+  prunable,
   setEnv,
   slotPorts,
   startSlot,
@@ -115,6 +116,20 @@ test('takenSlots ignores a slot recorded by a copied state env', () => {
     { id: 'd', state: {} },
   ]);
   assert.deepEqual([...taken].sort(), [0, 3]);
+});
+
+test('prunable: exact _wip names, this checkout only, live ids from folders', () => {
+  const base = { prefix: 'shop', checkout: 'a1b2c3d4', liveIds: new Set(['feature_wip', 'feature']), keepTemplates: new Set(['shop_tpl_1']) };
+  const db = (name, comment) => ({ ...base, database: { name, comment } });
+  const mark = (id, checkout = 'a1b2c3d4') => worktreeMarker('shop', checkout, id);
+  assert.equal(prunable(db('shop_wt_feature_wip', mark('feature_wip'))), false);
+  assert.equal(prunable(db('shop_wt_feature_wip', mark('feature'))), true);
+  assert.equal(prunable(db('shop_wt_gone', mark('gone'))), true);
+  assert.equal(prunable(db('shop_wt_gone', mark('gone', 'ffffffff'))), false);
+  assert.equal(prunable(db('shop_dev', null)), false);
+  assert.equal(prunable(db('shop_tpl_1', templateMarker('shop'))), false);
+  assert.equal(prunable(db('shop_tpl_0', templateMarker('shop'))), true);
+  assert.equal(prunable(db('shop_tpl_1_wip', templateWipMarker('shop'))), true);
 });
 
 test('slotPorts gives one port per name and stays below the ephemeral range', () => {

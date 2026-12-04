@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 SKIP_DIRS = {"node_modules", ".git", "dist", "build", ".next", ".turbo", ".venv", "venv", "__pycache__", "vendor", "coverage"}
-MAX_DEPTH = 4
+MAX_DEPTH = 8
 SKILL_DIR = Path(__file__).resolve().parent.parent
 
 
@@ -254,8 +254,12 @@ def describe_url(value):
     return info
 
 
+ENV_FILE = re.compile(r"^(\.env.*|.*\.env|\.dev\.vars.*|\.envrc)$")
+
+
 def env_files(root):
-    return [p for p in walk(root) if p.name.startswith(".env") or p.name.endswith(".env")]
+    """Every env file kind: dotenv (.env*, *.env), wrangler (.dev.vars*), direnv (.envrc)."""
+    return [p for p in walk(root) if ENV_FILE.match(p.name)]
 
 
 def env_facts(root):

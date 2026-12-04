@@ -11,7 +11,7 @@ Exposed through the project's task runner with a `wt:` prefix (`pnpm wt:setup`, 
 | `setup` | Install and build, start the shared server, prune, ensure the template, clone the worktree database, pick ports, write the worktree env. Safe to run again. | Run in the main checkout; another worktree has the same id; a database with the worktree's name carries another marker. |
 | `check` | Says whether the worktree can go. | Uncommitted changes; detached HEAD; branch never pushed to `<remote>/<branch>`; commits not pushed there; no PR for the branch (any state); `gh` missing. It fails closed. |
 | `teardown` | `check` (skipped by `--force`), drop the worktree's marked databases, delete the files the env hook wrote. | `check` fails. |
-| `prune` | Drop what this checkout marked for worktrees git no longer lists, templates no live worktree records, every marked `_wip`. Its own verb, so cleanup runs without a worktree to tear down. | Nothing: it only drops marked databases. |
+| `prune` | Drop what this checkout marked for worktrees git no longer lists (ids from the listed folders, never from a recorded `WT_ID`, which may be copied), templates no live worktree records, and `_wip` leftovers matched by their exact name. Its own verb, so cleanup runs without a worktree to tear down. | Nothing: it only drops marked databases. |
 | `template` | Ensure the current template; `--rebuild` makes it again. | |
 | `test` | Runs the rules' fixed cases in the project's test runner, inside its unit tests and CI. | |
 
@@ -34,6 +34,7 @@ Exposed through the project's task runner with a `wt:` prefix (`pnpm wt:setup`, 
 
 - Every generated name is checked to fit 63 bytes: Postgres truncates longer identifiers with only a NOTICE, so two long names could become one database.
 - A clone does not copy the comment, GRANTs or `ALTER DATABASE SET`: the marker is written after every create.
+- A worktree whose id ends in `_wip` is not a leftover: a leftover is the exact `<prefix>_wt_<id>_wip` of the id in its marker.
 - Teardown and prune drop only databases whose marker they parse, and prune only this checkout's worktree databases. A database without a marker is never dropped, except a `_wip` with this worktree's exact name during its own setup (a crash came between create and comment).
 
 ## Template

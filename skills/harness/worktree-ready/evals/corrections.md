@@ -50,3 +50,18 @@ Real uses of the skill, newest last (format: skill-forge's `references/evals-for
 - What should have happened: a leftover `_wip` with either template marker is ours; only slots a worktree recorded for itself are taken.
 - Lesson: every crash point of the build sequence gets traced, not only the one the change targets; slot ownership follows the same id rule as everything else.
 - Scenario: none; `takenSlots` has a unit test and a test vector, and the crash path was reproduced against a real server.
+
+## 2026-12-04: second pilot, a Bun monorepo (Astro on Cloudflare Workers, Elysia API, Postgres in compose)
+
+- Prompt: "pode começar no eusouosalmo-web" (the skill run end to end on a second project, approved plan, then implemented, verified and reviewed).
+- What happened:
+  1. The Node template could not be used: it loads the `pg` driver, and the project uses `Bun.SQL`. The contract had to be ported to TypeScript on Bun by hand (reserved connection for the advisory lock, `unsafe` for DDL).
+  2. `detect.py` missed the migrations (deeper than its depth limit) and the site's env file (`.dev.vars`, wrangler's, not `.env*`).
+  3. The project's own env parser refused the example env (an OAuth client id must be non-empty): the template build and the worktree's API needed a placeholder.
+  4. workerd (the Workers runtime) does not resolve `*.localhost`, so a server-to-server URL with the worktree host returned 503; only the URLs the browser opens can use `<id>.localhost`.
+  5. `astro dev` goes to the background when it detects an agent and gives up after 30 s on a cold start; the same happens on the main checkout (pre-existing, reported, not the contract).
+  6. Astro's `server` config has no `strictPort`, and Bun does not hand `.env.local` to a Node CLI it runs: the config reads the port file itself.
+  7. The test suite already isolated its databases per run (its own template by migrations hash): the checklist outcome "already isolated" held.
+- What should have happened: the skill gives the rules and a database adapter apart from any runtime, so a Bun, Python or Go project ports the rules with the test vectors instead of rewriting a Node template; detect finds files at any depth and every env file kind; the analysis asks which runtime resolves each URL.
+- Lesson (confirmed by the user, 2026-12-04): the skill is agnostic of language and database; the fundamentals (id, markers, template by hash, _wip then rename, slots, env hook, check, prune) are the same everywhere, and runtime templates are shortcuts, never the method.
+- Scenario: none yet; the next change splits rules, database adapter and runtime templates.

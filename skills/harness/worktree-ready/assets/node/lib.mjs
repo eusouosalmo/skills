@@ -66,6 +66,20 @@ export function parseMarker(prefix, comment) {
 }
 
 /**
+ * Whether prune drops a database: this checkout's worktree databases whose worktree git no
+ * longer lists, this checkout's worktree `_wip` leftovers, templates no live worktree records
+ * and every template `_wip`. Prune holds the server-wide lock, so any `_wip` is from a run that died.
+ */
+export function prunable({ prefix, checkout, liveIds, keepTemplates, database }) {
+  const m = parseMarker(prefix, database.comment);
+  if (m?.kind === 'template-wip') return true;
+  if (m?.kind === 'template') return !keepTemplates.has(database.name);
+  if (m?.kind !== 'worktree' || m.checkout !== checkout) return false;
+  // Compare with the exact _wip name: a worktree whose id ends in "_wip" is not a leftover.
+  return !liveIds.has(m.id) || database.name === wipName(databaseName(prefix, m.id));
+}
+
+/**
  * Hash of everything that defines the template's content.
  * `files` is a list of { path, content }; order does not matter.
  */

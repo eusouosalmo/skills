@@ -14,6 +14,7 @@ import {
   parseEnv,
   parseMarker,
   pickSlot,
+  prunable,
   slotPorts,
   takenSlots,
   templateMarker,
@@ -177,20 +178,16 @@ async function ensureTemplate(db, { rebuild = false } = {}) {
 /** Drops what this checkout made for worktrees that are gone, plus templates nobody records. */
 async function prune(db) {
   const live = linkedWorktrees();
-  const liveIds = new Set(live.flatMap((w) => [w.id, w.state.WT_ID].filter(Boolean)));
-  const keep = new Set([await currentTemplate(db), ...live.map((w) => w.state.WT_TEMPLATE)]);
+  // Ids come from the folders git lists: a recorded WT_ID may be copied from another worktree.
+  const liveIds = new Set(live.map((w) => w.id));
+  const keepTemplates = new Set(
+    [await currentTemplate(db), ...live.map((w) => w.state.WT_TEMPLATE)].filter(Boolean)
+  );
   const dropped = [];
-  for (const d of await db.list()) {
-    const m = parseMarker(config.prefix, d.comment);
-    const ours = m?.kind === 'worktree' && m.checkout === checkout;
-    // We hold the server-wide lock, so any _wip left is from a run that died.
-    const gone =
-      (ours && (!liveIds.has(m.id) || d.name.endsWith('_wip'))) ||
-      (m?.kind === 'template' && !keep.has(d.name)) ||
-      m?.kind === 'template-wip';
-    if (gone) {
-      await db.drop(d.name);
-      dropped.push(d.name);
+  for (const database of await db.list()) {
+    if (prunable({ prefix: config.prefix, checkout, liveIds, keepTemplates, database })) {
+      await db.drop(database.name);
+      dropped.push(database.name);
     }
   }
   log(dropped.length ? `pruned ${dropped.join(', ')}` : 'nothing to prune');
@@ -242,6 +239,8 @@ async function setup() {
   const name = databaseName(config.prefix, id);
   const marker = worktreeMarker(config.prefix, checkout, id);
   const state = stateOf(wtRoot);
+  // A state env copied from another worktree records that worktree's template, not this one's.
+  const recorded = state.WT_ID === id ? state : {};
   const tpl = await admin(async (db) => {
     // Inside the lock, so two setups of same-id folders cannot race past it.
     const twin = others.find((w) => w.id === id);
@@ -265,7 +264,7 @@ async function setup() {
       await dropLeftover(db, wip, [marker]);
       await db.create(wip, { template: current, marker });
       await db.rename(wip, name);
-    } else if (state.WT_TEMPLATE !== current) {
+    } else if (recorded.WT_TEMPLATE !== current) {
       log(`${name} was made from another template: applying the missing migrations`);
       run(config.migrate, { env: { DATABASE_URL: withDatabase(adminUrl(), name) } });
     }

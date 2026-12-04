@@ -166,6 +166,59 @@
       ]
     }
   ],
+  "prunable": {
+    "prefix": "shop",
+    "checkout": "a1b2c3d4",
+    "liveIds": [
+      "feature_wip",
+      "feature"
+    ],
+    "keepTemplates": [
+      "shop_tpl_1"
+    ],
+    "cases": [
+      {
+        "name": "shop_wt_feature_wip",
+        "comment": "worktree-ready:shop:a1b2c3d4:feature_wip",
+        "out": false
+      },
+      {
+        "name": "shop_wt_feature_wip",
+        "comment": "worktree-ready:shop:a1b2c3d4:feature",
+        "out": true
+      },
+      {
+        "name": "shop_wt_gone",
+        "comment": "worktree-ready:shop:a1b2c3d4:gone",
+        "out": true
+      },
+      {
+        "name": "shop_wt_gone",
+        "comment": "worktree-ready:shop:ffffffff:gone",
+        "out": false
+      },
+      {
+        "name": "shop_dev",
+        "comment": null,
+        "out": false
+      },
+      {
+        "name": "shop_tpl_1",
+        "comment": "worktree-ready:shop:template",
+        "out": false
+      },
+      {
+        "name": "shop_tpl_0",
+        "comment": "worktree-ready:shop:template",
+        "out": true
+      },
+      {
+        "name": "shop_tpl_1_wip",
+        "comment": "worktree-ready:shop:template-wip",
+        "out": true
+      }
+    ]
+  },
   "nameTooLong": [
     {
       "prefix": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
