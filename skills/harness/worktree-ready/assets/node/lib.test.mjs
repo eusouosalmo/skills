@@ -130,6 +130,9 @@ test('prunable: exact _wip names, this checkout only, live ids from folders', ()
   assert.equal(prunable(db('shop_tpl_1', templateMarker('shop'))), false);
   assert.equal(prunable(db('shop_tpl_0', templateMarker('shop'))), true);
   assert.equal(prunable(db('shop_tpl_1_wip', templateWipMarker('shop'))), true);
+  // An id near the 63-byte limit (a database from an older version) never makes prune throw.
+  const long = 'x'.repeat(60);
+  assert.equal(prunable(db(`shop_wt_${long}`, mark(long))), true);
 });
 
 test('slotPorts gives one port per name and stays below the ephemeral range', () => {

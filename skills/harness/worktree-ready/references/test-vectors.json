@@ -216,6 +216,11 @@
         "name": "shop_tpl_1_wip",
         "comment": "worktree-ready:shop:template-wip",
         "out": true
+      },
+      {
+        "name": "shop_wt_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "comment": "worktree-ready:shop:a1b2c3d4:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "out": true
       }
     ]
   },

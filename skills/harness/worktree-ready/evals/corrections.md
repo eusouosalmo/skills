@@ -62,6 +62,14 @@ Real uses of the skill, newest last (format: skill-forge's `references/evals-for
   5. `astro dev` goes to the background when it detects an agent and gives up after 30 s on a cold start; the same happens on the main checkout (pre-existing, reported, not the contract).
   6. Astro's `server` config has no `strictPort`, and Bun does not hand `.env.local` to a Node CLI it runs: the config reads the port file itself.
   7. The test suite already isolated its databases per run (its own template by migrations hash): the checklist outcome "already isolated" held.
-- What should have happened: the skill gives the rules and a database adapter apart from any runtime, so a Bun, Python or Go project ports the rules with the test vectors instead of rewriting a Node template; detect finds files at any depth and every env file kind; the analysis asks which runtime resolves each URL.
+- What should have happened: the skill gives the rules and a database adapter apart from any runtime, so a Bun, Python or Go project ports the rules with the test vectors instead of rewriting a Node template; detect walks deep (25 levels, never through a symlinked folder) and reads every env file kind; the analysis says which runtime resolves each URL (done with the split into layers).
 - Lesson (confirmed by the user, 2026-12-04): the skill is agnostic of language and database; the fundamentals (id, markers, template by hash, _wip then rename, slots, env hook, check, prune) are the same everywhere, and runtime templates are shortcuts, never the method.
 - Scenario: none yet; the next change splits rules, database adapter and runtime templates.
+
+## 2026-12-04: code review of the second pilot, before its PR
+
+- Prompt: the pilot's branch closed by a two-axis code review, as that repo asks.
+- What happened: prune matched a worktree's `_wip` leftover by the name's suffix, so a live worktree whose folder ends in `-wip` lost its database on every other worktree's setup; prune also counted an id recorded in a state env copied from another worktree as live, which kept dead databases; setup trusted a copied `WT_TEMPLATE`. The review of this skill's fix then found that building the exact `_wip` name could throw for an id near the 63-byte limit, and that `detect.py` followed symlinked folders into loops.
+- What should have happened: a leftover is the exact `_wip` name of the id in its marker, built without the length check; live ids come only from the folders git lists; only this worktree's own state counts; detect never follows a symlinked folder.
+- Lesson: every rule that reads a recorded value asks whose value it is (this worktree's own, or a copy).
+- Scenario: none; `prunable` has 9 fixed cases in the test vectors.
