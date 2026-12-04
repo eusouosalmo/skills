@@ -8,7 +8,7 @@ metadata:
 
 # Worktree-ready
 
-Git gives each worktree its own code and nothing else: the database, the ports, the cookies and the env stay shared. This skill reads a project end to end, agrees a plan with the developer, and installs a **contract** in the project: `setup`, `check` and `teardown` scripts the team owns, tied to no worktree tool. The rules of the contract are in [references/contract.md](references/contract.md); read it before phase 3.
+Git gives each worktree its own code and nothing else: the database, the ports, the cookies and the env stay shared. This skill reads a project end to end, agrees a plan with the developer, and installs a **contract** in the project: `setup`, `check` and `teardown` scripts the team owns, tied to no worktree tool, language or database. The rules are the same everywhere and live in [references/contract.md](references/contract.md); each engine's way of applying them is in [references/databases/](references/databases/); runtime templates in [assets/](assets/README.md) are shortcuts. Read the contract before phase 3.
 
 What is mechanical is a script; you do the judgement. The scripts' output is the evidence: report it, never your impression of it.
 
@@ -31,7 +31,8 @@ Done when every layer has an outcome backed by a file or a `detect` field, and t
 ## 3. Propose and decide
 
 1. Put the open decisions to the developer, each with your recommendation:
-   - database strategy (database per worktree from a template, or the schema or container fallback, and why);
+   - database strategy, from the engine's adapter page (Postgres: database per worktree from a template, or the schema or container fallback), and why;
+   - the scripts' runtime: the project's own (its language and its database driver), starting from a template in [assets/](assets/README.md) only when one matches both;
    - port layout (`WT_PORT_BASE`, block, the names) and where each app reads its port;
    - env source: what the env hook copies, rewrites and drops; secret managers or DB proxies when the project uses them;
    - the router, when there is one, and how its worktree label is aligned;
@@ -45,9 +46,9 @@ Done when the developer approved the table and the file list.
 
 ## 4. Implement
 
-1. **Node project**: copy `assets/node/` to `scripts/worktree/`, fill `config.env` with the approved values (`python3 scripts/plan.py --config <project>/scripts/worktree/config.env` must print `config ok`), and rewrite `env.mjs` for the project's env files. **Other runtimes**: write the same scripts in the project's runtime, following [references/contract.md](references/contract.md); bash only when the project has no runtime.
-2. Expose the verbs through the task runner: `wt:setup`, `wt:check`, `wt:teardown`, `wt:prune`, `wt:template`, and `wt:test` for the rules' tests: `lib.test.mjs` moved to the project's test runner, or every case of [references/test-vectors.json](references/test-vectors.json) for a port. `wt:test` runs inside the unit tests and CI, and changes under `scripts/worktree/` trigger CI.
-3. Make each app read its port and URLs from the worktree env (framework config, only when the variable is set, so the main checkout runs as before).
+1. Write the contract in `scripts/worktree/`, in the project's runtime and with its database driver. When a template in [assets/](assets/README.md) matches both, copy it and rewrite its `env` hook for the project's env files; otherwise write `wt`, `lib`, `db` and `env` from [references/contract.md](references/contract.md) and the engine's page in [references/databases/](references/databases/). Fill `config.env` with the approved values; `python3 scripts/plan.py --config <project>/scripts/worktree/config.env` must print `config ok`.
+2. Expose the verbs through the task runner: `wt:setup`, `wt:check`, `wt:teardown`, `wt:prune`, `wt:template`, and `wt:test` for the rules' tests: every case of [references/test-vectors.json](references/test-vectors.json), in the project's test runner (the templates' `lib.test` files already hold them). `wt:test` runs inside the unit tests and CI, and changes under `scripts/worktree/` trigger CI.
+3. Make each app read its port and URLs from the worktree env (framework config, only when the variable is set, so the main checkout runs as before). URLs the browser opens use the worktree host; URLs one server calls on another use `localhost`.
 4. Apply the other isolations the plan approved: test database suffix (the tests read `WT_ID`), hooks loading the worktree env, the task runner's env filter, cookie domain, the router label (`WT_ROUTER_LABEL_ENV`).
 5. Docs: `docs/worktrees.md` (commands, how it works, limitations; text only), a short section in `AGENTS.md` or `CLAUDE.md` telling agents to run `wt:setup` in a new worktree and `wt:teardown` before removing it, and a pointer in the README.
 
