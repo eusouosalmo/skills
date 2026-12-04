@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.9.0](https://github.com/eusouosalmo/skills/compare/v0.8.0...v0.9.0) (2026-12-04)
+
+
+### Features
+
+* **worktree-ready:** add a draft skill that isolates a project's worktrees ([f7979a2](https://github.com/eusouosalmo/skills/commit/f7979a2048d75023f4f166ffb8bc9221c41ff5cb))
+* **worktree-ready:** add a draft skill that isolates a project's worktrees ([21ac94d](https://github.com/eusouosalmo/skills/commit/21ac94d539f9ca1192d39fcc0bf0fe4de40de75c))
+
+
+### Bug Fixes
+
+* **worktree-ready:** drop a template _wip with either marker and count only self-recorded slots ([#128](https://github.com/eusouosalmo/skills/issues/128)) ([61a312c](https://github.com/eusouosalmo/skills/commit/61a312cb939de1fc8f1695d13000b2608b8cefa4))
+* **worktree-ready:** flag a database host port another project may take ([#131](https://github.com/eusouosalmo/skills/issues/131)) ([e2bcc0e](https://github.com/eusouosalmo/skills/commit/e2bcc0ed5aba067f074e156d83fc79db0e7f3df7))
+* **worktree-ready:** match _wip leftovers by exact name, take live ids from folders, widen detect ([#129](https://github.com/eusouosalmo/skills/issues/129)) ([4520c8d](https://github.com/eusouosalmo/skills/commit/4520c8dded86732736ab53ad3a62813aa11b42be))
+
 ## [0.8.0](https://github.com/eusouosalmo/skills/compare/v0.7.0...v0.8.0) (2026-11-28)
 
 
