@@ -18,5 +18,5 @@
   { "query": "quero usar neon branching pra ter um banco por preview deploy na vercel, me ajuda a configurar", "should_trigger": false },
   { "query": "spawn two orca worktrees, one with codex and one with claude, to try two approaches to the import parser and report back", "should_trigger": false },
   { "query": "configura testcontainers no backend pra os testes de integração subirem um postgres descartável", "should_trigger": false },
-  { "query": "write a migration that adds a recurring_until column to transactions and backfills it", "should_trigger": false }
+  { "query": "qual a diferença entre usar git worktree e clonar o repo duas vezes pra rodar dois agentes ao mesmo tempo? qual ocupa menos disco e dá menos dor de cabeça com node_modules?", "should_trigger": false }
 ]
