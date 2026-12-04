@@ -2,7 +2,21 @@
   { "query": "meus agentes rodam em worktrees paralelas e todas usam o mesmo banco e a mesma porta; quero que cada worktree suba isolada e seja limpa no final", "should_trigger": true },
   { "query": "prepare this repo so each git worktree gets its own Postgres database and dev ports, with a cleanup command", "should_trigger": true },
   { "query": "atualiza os scripts de worktree do projeto (scripts/worktree) para isolar também o Redis", "should_trigger": true },
+  { "query": "toda vez que abro uma worktree nova pro claude trabalhar o pnpm dev dá EADDRINUSE na 3000 e ele acaba usando o banco da minha branch principal. quero resolver isso de vez no repo, sem depender do orca", "should_trigger": true },
+  { "query": "we run 4 codex agents in parallel worktrees on our django monorepo and they keep clobbering each other's local postgres (migrations from one branch break another). can you set up something so each worktree gets its own db + ports and gets cleaned up when the worktree goes away?", "should_trigger": true },
+  { "query": "quando eu loga num worktree o login do outro cai, e as duas APIs disputam o mesmo cron lock no banco. dá pra deixar cada worktree com sessão, banco e porta próprios?", "should_trigger": true },
+  { "query": "o time vai começar a usar agentes em paralelo no app (nextjs + prisma + postgres no docker compose). antes disso quero o repo pronto pra cada worktree subir com o próprio ambiente e ter um comando que limpa tudo no fim", "should_trigger": true },
+  { "query": "nosso setup de worktree está deixando bancos órfãos no postgres local sempre que alguém apaga a pasta da worktree com rm -rf. ajusta os scripts do repo pra limpar isso sozinho", "should_trigger": true },
+  { "query": "add a wt:setup / wt:teardown pair to this rails app so every git worktree gets an isolated database cloned from a template, unique ports, and refuses to tear down if the branch has unpushed work", "should_trigger": true },
+  { "query": "conductor gives each workspace CONDUCTOR_PORT but our app still shares one postgres and one redis between workspaces. make the repo isolate those per worktree without tying it to conductor", "should_trigger": true },
   { "query": "cria uma worktree nova pra eu trabalhar na feature de login", "should_trigger": false },
   { "query": "como faço merge de uma worktree de volta no main?", "should_trigger": false },
-  { "query": "set up a docker compose file with postgres and redis for local development", "should_trigger": false }
+  { "query": "set up a docker compose file with postgres and redis for local development", "should_trigger": false },
+  { "query": "git worktree list mostra umas worktrees prunable, como limpo essas entradas do git?", "should_trigger": false },
+  { "query": "my integration tests in CI hit the same postgres database across parallel jobs; make each CI job use its own database", "should_trigger": false },
+  { "query": "porta 3000 já está em uso quando rodo pnpm dev, como descubro qual processo está usando e mato ele?", "should_trigger": false },
+  { "query": "quero usar neon branching pra ter um banco por preview deploy na vercel, me ajuda a configurar", "should_trigger": false },
+  { "query": "spawn two orca worktrees, one with codex and one with claude, to try two approaches to the import parser and report back", "should_trigger": false },
+  { "query": "configura testcontainers no backend pra os testes de integração subirem um postgres descartável", "should_trigger": false },
+  { "query": "qual a diferença entre usar git worktree e clonar o repo duas vezes pra rodar dois agentes ao mesmo tempo? qual ocupa menos disco e dá menos dor de cabeça com node_modules?", "should_trigger": false }
 ]

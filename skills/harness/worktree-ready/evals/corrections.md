@@ -34,3 +34,11 @@ Real uses of the skill, newest last (format: skill-forge's `references/evals-for
 - What should have happened: scripts that print no secret, survive odd projects, and are run end to end before they ship.
 - Lesson (confirmed by the user): every script and the template run end to end on a real project before a commit (`verify.py` on a branch with the template installed); reading is not enough.
 - Scenario: none yet; the fixes were checked on a fixture repo and on the seed project.
+
+## 2026-12-03: description optimizer, no better description
+
+- Prompt: "roda o otimizador de descrição da skill" (skill-creator `run_loop`, 20 queries, 60/40 train and held-out split, 3 runs each, 5 iterations, from a real project with worktrees).
+- What happened: every iteration scored the same, 6/12 on train and 4/8 held out: only the near-misses passed, with 100% precision and about 17% recall counted per run. The best description is the current one. A longer description listing complaints and tools changed nothing. `run_eval` counts a trigger only when the agent's first tool call loads the skill (a `Skill` call or a `Read` of it); on these tasks the agent explores the repo first (git, ls, reading package.json).
+- What should have happened: most should-trigger queries load the skill; since the agent explores before loading anything, the description is not the lever.
+- Lesson (pending the user's confirmation): reach the skill through pointers where the work starts (the project's AGENTS.md and a setup skill that names it), not through a longer description.
+- Scenario: the 20 queries now live in `evals/trigger-queries.json`. After the run, review swapped one near-miss that shared nothing with the skill (a database migration) for one about worktrees against separate clones.
