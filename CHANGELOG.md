@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/eusouosalmo/skills/compare/v0.9.0...v0.10.0) (2026-12-23)
+
+
+### Features
+
+* **harness:** teach names that stand alone and short descriptions ([#134](https://github.com/eusouosalmo/skills/issues/134)) ([4af3a43](https://github.com/eusouosalmo/skills/commit/4af3a43dbf40d2c176b7b054fb0fffb465ebaec7))
+
 ## [0.9.0](https://github.com/eusouosalmo/skills/compare/v0.8.0...v0.9.0) (2026-12-23)
 
 
