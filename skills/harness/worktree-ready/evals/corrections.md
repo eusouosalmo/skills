@@ -1,6 +1,6 @@
 # Corrections
 
-Real uses of the skill, newest last (format: skill-forge's `references/evals-format.md`).
+Real uses of the skill, newest last (format: skill-builder's `references/evals-format.md`).
 
 ## 2026-12-03: seed case, a pnpm monorepo with Postgres, done by hand without the skill
 

@@ -49,11 +49,12 @@ E as que trabalham em volta dessa sequência:
 
 ### Engenharia com IA
 
-- [skill-forge](skills/harness/skill-forge/SKILL.md) (beta): cria uma skill cedo a partir de trabalho real e a melhora com as correções feitas no uso, com evals que crescem até a promoção.
 - [git-guardrails](skills/harness/git-guardrails/SKILL.md) (beta): instala, por projeto, um hook que impede o agente de rodar git destrutivo, com perfis interativo e AFK.
 
 **Status:** `beta` e `stable` são instaladas pelos dois caminhos. `draft` ainda está em teste e fica só no repositório, para ler ou copiar:
 
+- [skill-builder](skills/harness/skill-builder/SKILL.md) (draft): cria uma skill a partir de trabalho real, desenhando com você antes de escrever, e a melhora com as correções feitas no uso, com evals que crescem até a promoção.
+- [skill-check](skills/harness/skill-check/SKILL.md) (draft): confere uma skill sua antes de publicar, ou uma de terceiro antes de instalar ou copiar, dá uma nota e diz o que corrigir com arquivo e linha.
 - [worktree-ready](skills/harness/worktree-ready/SKILL.md) (draft): faz as worktrees de um projeto subirem isoladas (banco, portas e sessão próprios) e saírem limpas, instalando no projeto scripts de setup, check e teardown que o time controla.
 
 ## Por que estas skills

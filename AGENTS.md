@@ -6,7 +6,7 @@ Personal agent skills by Salmo (eusouosalmo), distributed with `npx skills` (ver
 
 Everything here is public, drafts included: `metadata.internal: true` only hides a skill from the installer, the file stays readable on GitHub. Before every commit, check that none of these slipped in:
 
-- **Third-party material.** Paid courses, books, other people's notes (e.g. the Bárbara Torres scripting course). Describe a method in your own words and credit the source; never transcribe it.
+- **Third-party material.** Paid courses, books, other people's notes (e.g. the Bárbara Torres scripting course). Describe a method in your own words; never transcribe it.
 - **Work data.** Anything from an employer or client: Jira, internal processes, client names. The `apontamento-horas` skill stays out for this reason.
 - **Private details.** Real machine paths (`/mnt/d/obsidian-vaults/...`), people's names, anything from a `_private/` folder. A skill refers to "the user's vault", never to the actual path.
 
@@ -77,12 +77,12 @@ metadata:
 - Start a skill as soon as a task that repeats has been done for real once or twice: that run is the seed case (see `CONTEXT.md`). The skill is born `draft` and hardens through the corrections made in use, logged in `evals/corrections.md` (see `docs/adr/0007`).
 - With no case of your own yet (a preventive skill for the kit), run the existing tool or community skill against realistic inputs and use what fails as the seed case.
 - A reference gap (see `CONTEXT.md`) also justifies a change: a technique a high-performing reference uses that the baseline's output lacks, shown by running the baseline on the same kind of input. Learning from references does not wait for the failure to show up in a real project.
-- Promotion to `beta` or `stable` is where the full baseline runs, over the scenarios collected in use. The `skill-forge` skill carries the method.
+- Promotion to `beta` or `stable` is where the full baseline runs, over the scenarios collected in use. The `skill-builder` skill carries the method.
 - First, a research pass (`research` skill) on how the community solves the problem, separating what is confirmed (primary source) from what is anecdotal.
 
 ## Writing rules
 
-- When writing or reviewing a skill, use the `writing-for-agents` and `skill-creator` skills, and go through the final checklist in the best practices.
+- When writing or reviewing a skill, use the `writing-for-agents` and `skill-creator` skills, and pass the folder through the `skill-check` skill.
 - `SKILL.md` under 500 lines. Details go to supporting files linked straight from `SKILL.md` (one level deep).
 - **A skill never points to another skill's files.** Only the skill folder gets installed; to use another skill, call it by name ("use the `applying-voice` skill"). See `docs/adr/0002`.
 - No em dashes, no unicode arrows, no decorative emoji, in any language.
