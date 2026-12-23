@@ -32,6 +32,9 @@ SPEC_FIELDS = {"name", "description", "license", "compatibility", "metadata", "a
 # Limits from Anthropic's skill authoring best practices.
 SKILL_LINES_MAX = 500
 TOC_FROM_LINES = 100
+# This repo's choice, not a published limit: descriptions sit in the context of every session, and the
+# specification's 1,024 characters only say what is accepted, not what is cheap.
+DESCRIPTION_GOAL = 300
 # A paragraph or list item longer than this holds several instructions, and some get missed. Half of 97
 # published skills measured on 2026-12-23 had none.
 DENSE_WORDS = 60
@@ -211,6 +214,8 @@ def check_frontmatter(fields: dict, report: Report) -> None:
     else:
         if len(description) > DESCRIPTION_MAX:
             report.add("error", "DESCRIPTION_LONG", f"{len(description)} characters, the limit is {DESCRIPTION_MAX}")
+        elif len(description) > DESCRIPTION_GOAL and fields.get("disable-model-invocation") != "true":
+            report.add("warning", "DESCRIPTION_HEAVY", f"{len(description)} characters, over {DESCRIPTION_GOAL}: every session pays for it, so keep the result and the triggers and cut the rest")
         if re.search(r"</?[A-Za-z][^>]*>", description):
             report.add("error", "DESCRIPTION_TAG", "has an XML tag")
         if fields.get("disable-model-invocation") != "true" and not TRIGGER_RE.search(description):

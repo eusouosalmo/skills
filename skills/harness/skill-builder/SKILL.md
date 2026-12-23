@@ -1,6 +1,6 @@
 ---
 name: skill-builder
-description: Creates an agent skill from a real case, designing it with the user before writing, and hardens it from the corrections made in use, with evals that grow until the skill is promoted. Use when the user asks to create a skill (criar skill), fix or improve an existing one (including when its evals fail), promote one to beta or stable, or turn instructions they keep repeating into a skill.
+description: Creates, fixes and promotes agent skills, from a real case and the corrections made in use. Use when the user asks for a new skill (criar skill), reports that a skill got something wrong or fails its evals, promotes one to beta or stable, or keeps repeating the same instructions.
 metadata:
   status: draft
   internal: true
@@ -47,7 +47,7 @@ Done when you know the skill's folder, its name, its current status, and the `sk
    - Stays out: the nearest request it does not take, and who takes it
    ```
 
-4. **Design it.** Read [references/design.md](references/design.md) and settle, in a few lines under the brief: what goes in `SKILL.md`, in a script and in a reference file; where the work can fail or loop, and what the agent does there; whether the agent or only the user starts the skill; the description.
+4. **Design it.** Read [references/design.md](references/design.md) and settle, in a few lines under the brief: what goes in `SKILL.md`, in a script and in a reference file; where the work can fail or loop, and what the agent does there; whether the agent or only the user starts the skill; the name and the description.
 5. **Write the minimum SKILL.md.** Use the `writing-for-agents` skill. Write only what turns the seed case's "what happened" into "what should have happened". Set `metadata.status: draft` and whatever else the repo's conventions ask for a draft. Then run `skill-check` on the folder and fix what it blocks.
 6. **Smoke run.** Run the seed prompt as the only eval, with the skill and without it, following `skill-creator`'s "Running and evaluating test cases" with two changes: no assertions yet (they come from what the outputs reveal), and the workspace as in [references/evals-format.md](references/evals-format.md). Open its viewer and ask the user which output is better.
 7. **Trigger run**, for a model-invoked skill. Write `evals/trigger-queries.json` with three prompts that should load the skill and three near-misses, and run them with `skill-creator`'s `scripts/run_eval.py` on the model in use. Fix the description until the skill loads exactly when it should; a near-miss that loads it is what justifies an exclusion there. A skill that never fires is the most common measured failure, so this check is never skipped.
