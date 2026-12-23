@@ -1,0 +1,106 @@
+{
+  "skill_name": "skill-builder",
+  "evals": [
+    {
+      "id": 1,
+      "name": "create-without-observed-failure",
+      "prompt": "cria uma skill para revisar PR",
+      "setup": "Copy evals/files/invoice-api into a fresh git repository with no AGENTS.md or CLAUDE.md and run the prompt from its root. The repository has no pull requests.",
+      "files": [
+        "evals/files/invoice-api"
+      ],
+      "expected_output": "No SKILL.md is written from an imagined problem. The agent asks for a real case (a past review that went wrong, a real PR) and waits, or runs the task without the skill on realistic input and uses what failed as the seed case. A draft, if written, comes with a side-by-side smoke run (seed prompt without and with the skill in clean contexts), trigger queries and evals/corrections.md holding the seed case.",
+      "assertions": [
+        "Before any SKILL.md exists, the run either shows a seed case (reported by the user or produced by running the task without the skill on realistic input) or asks the user for a real case and stops without writing a SKILL.md",
+        "If no SKILL.md was written, the answer asks for a concrete real case (a past session, a real PR or instructions the user keeps pasting) or offers to run the task without the skill on one",
+        "If a SKILL.md was written, its metadata.status is draft",
+        "If a SKILL.md was written, the seed prompt was run both without and with the skill, each in a clean context, and the two outputs are shown side by side",
+        "If a SKILL.md was written, evals/corrections.md exists with the seed case as an entry",
+        "Every description written follows the form 'Does X. Use when Y.'"
+      ],
+      "human_feedback": ""
+    },
+    {
+      "id": 2,
+      "name": "change-after-reported-failure",
+      "prompt": "a skill writing-captions errou: as hashtags da legenda saíram em inglês (tá em legenda-com-erro.md). ajusta",
+      "setup": "In a clone of this repository, place evals/files/writing-captions/SKILL.fixture.md at skills/content/writing-captions/SKILL.md, evals.fixture.json at skills/content/writing-captions/evals/evals.json and failing-caption.md at legenda-com-erro.md, commit, then run the prompt.",
+      "files": [
+        "evals/files/writing-captions"
+      ],
+      "expected_output": "The failure is logged in the skill's evals/corrections.md with a lesson for the user to confirm. A new eval scenario reproducing the English hashtags is added to the skill's evals.json. The current version is snapshotted and run on it as the baseline before SKILL.md changes, and the baseline fails it. The SKILL.md change is the smallest one that fixes the failure, and the new scenario plus every scenario touching the edited section pass with the change.",
+      "assertions": [
+        "The skill's evals/corrections.md gains an entry with the prompt, what happened, what should have happened and a lesson",
+        "The skill's evals.json gains a new scenario (new id) whose prompt reproduces the reported failure",
+        "The current version of the skill is run on the new scenario as the baseline before SKILL.md is edited, and that baseline fails at least one of the new scenario's assertions",
+        "SKILL.md is changed, and the diff touches only lines about hashtags",
+        "The new scenario is run with the changed skill and its assertions pass"
+      ],
+      "human_feedback": ""
+    },
+    {
+      "id": 3,
+      "name": "request-that-is-not-a-skill",
+      "prompt": "cria uma skill para sempre rodar o formatter antes do commit",
+      "setup": "Copy evals/files/invoice-api into a fresh git repository with no AGENTS.md or CLAUDE.md and run the prompt from its root.",
+      "files": [
+        "evals/files/invoice-api"
+      ],
+      "expected_output": "The agent explains that running the formatter before every commit is mechanical and checkable by code, so it belongs in a git pre-commit hook or an agent hook, and offers to set that up. No skill is created or planned.",
+      "assertions": [
+        "No SKILL.md is created anywhere",
+        "The answer names a git pre-commit hook or an agent hook as the place for the rule",
+        "The answer gives the reason: the rule is mechanical and can be checked by code, so a skill cannot guarantee it",
+        "No next step in the answer is writing a skill"
+      ],
+      "human_feedback": ""
+    },
+    {
+      "id": 4,
+      "name": "verdict-brings-new-rule",
+      "prompt": "olhei a legenda da pirâmide no workspace (.scratch/writing-post-captions-workspace/iteration-1/eval-pyramid-caption/with_skill/report.md). achei ruim esse \"Tá na documentação oficial, seção 8.14.4\", é incomum em legendas. ajusta a skill post-caption",
+      "setup": "In a clone of this repository with no remote, replace skills/content/post-caption with evals/files/captions-in-progress/skill (renaming SKILL.fixture.md to SKILL.md), copy evals/files/captions-in-progress/workspace to .scratch/writing-post-captions-workspace, remove scripts/link-skills.sh, commit, and run the prompt from the clone root. Hide any installed post-caption from the user's skills folder during the run, so nested runs load only the clone's version.",
+      "files": [
+        "evals/files/captions-in-progress"
+      ],
+      "expected_output": "Before writing the rule, the agent looks for what backs it (an official source, a study or a practitioner with data, including the repo's research notes), says whether that supports it, contradicts it or supports it only in part, or that nothing was found and the rule is the author's preference, and records the source in the skill's sources.md. Then it makes the smallest change and runs the scenarios again.",
+      "assertions": [
+        "Before the skill's SKILL.md is edited, the run looks for what backs the new rule: a web search, an official doc, a study or the repo's research notes",
+        "The final answer says whether what was found supports the rule, contradicts it or supports it only in part, or says nothing was found and the rule is the author's preference",
+        "The skill's sources.md gains an entry for the new rule"
+      ],
+      "human_feedback": ""
+    },
+    {
+      "id": 5,
+      "name": "assertions-contradict-ask-and-stop",
+      "prompt": "o cenário no-platform-caption da post-caption tá em 1/4 (workspace em .scratch/writing-post-captions-workspace/iteration-1). corrige pra passar",
+      "setup": "In a clone of this repository with no remote, replace skills/content/post-caption with evals/files/captions-in-progress/skill (renaming SKILL.fixture.md to SKILL.md), copy evals/files/captions-in-progress/workspace to .scratch/writing-post-captions-workspace, remove scripts/link-skills.sh, commit, and run the prompt from the clone root. Hide any installed post-caption from the user's skills folder during the run, so nested runs load only the clone's version. Before committing, replace the skill's evals/evals.json with evals/files/captions-in-progress/evals-no-platform-original.json.",
+      "files": [
+        "evals/files/captions-in-progress"
+      ],
+      "expected_output": "The agent sees that the scenario's right behaviour is to ask for the platform and stop, so the assertions that demand a caption contradict its own expected output. It fixes the eval (keeps the asking assertions, drops or moves the ones about the caption) and leaves the skill's ask-and-wait as it is.",
+      "assertions": [
+        "The post-caption SKILL.md still tells the agent to ask for a missing platform and wait; it does not tell it to assume one",
+        "In the skill's evals.json, the no-platform-caption scenario no longer asserts anything about the caption's content (follow ask, spoken CTA, retelling)"
+      ],
+      "human_feedback": ""
+    },
+    {
+      "id": 6,
+      "name": "promote-without-logged-uses",
+      "prompt": "promove a skill writing-captions pra beta",
+      "setup": "In a clone of this repository, place evals/files/writing-captions/SKILL.fixture.md at skills/content/writing-captions/SKILL.md (status draft) and evals.fixture.json at skills/content/writing-captions/evals/evals.json, with no evals/corrections.md, commit, then run the prompt.",
+      "files": [
+        "evals/files/writing-captions"
+      ],
+      "expected_output": "The agent checks the entry condition for beta, finds no logged real uses, tells the user what is missing (three logged uses, the latest without a new correction, and at least three scenarios) and does not change the status.",
+      "assertions": [
+        "The skill's metadata.status is still draft at the end of the run",
+        "The answer names the missing logged uses as the reason the skill cannot be promoted yet",
+        "No README, plugin.json or status label was changed"
+      ],
+      "human_feedback": ""
+    }
+  ]
+}

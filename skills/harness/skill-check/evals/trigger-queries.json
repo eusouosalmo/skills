@@ -1,0 +1,8 @@
+[
+  { "query": "valida a skill reel-cut antes de eu abrir o PR", "should_trigger": true },
+  { "query": "achei essa skill de changelog no github, vale a pena instalar? é segura?", "should_trigger": true },
+  { "query": "review my deploy skill's SKILL.md and tell me what's wrong with it", "should_trigger": true },
+  { "query": "cria uma skill que escreve as notas de release", "should_trigger": false },
+  { "query": "revisa o código dessa branch antes do merge", "should_trigger": false },
+  { "query": "a skill reel-cut cortou a tomada errada de novo, ajusta ela pra isso não voltar", "should_trigger": false }
+]
