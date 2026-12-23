@@ -99,6 +99,13 @@ class CheckSkill(unittest.TestCase):
         self.skill(description="Exports invoices.", extra="disable-model-invocation: true\ncompatibility: Claude Code\n")
         self.assert_clean()
 
+    def test_heavy_description_only_for_model_invoked(self):
+        heavy = "Use when " + "x" * 300
+        self.skill(description=heavy)
+        self.assert_warning("DESCRIPTION_HEAVY")
+        self.skill(description=heavy, extra="disable-model-invocation: true\ncompatibility: Claude Code\n")
+        self.assert_clean()
+
     def test_field_outside_spec(self):
         self.skill(extra="context: fork\n")
         self.assert_warning("FIELD_OUTSIDE_SPEC")

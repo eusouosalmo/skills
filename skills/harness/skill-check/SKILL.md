@@ -1,6 +1,6 @@
 ---
 name: skill-check
-description: Checks an agent skill folder, gives it a score from 0 to 100 and says what must be fixed, with the evidence for each point. Use when the user wants to validate, review or audit a skill before publishing it (validar skill, revisar skill, que nota ela tira), or to know if a skill from someone else is safe and worth installing or copying (vale instalar, é segura, dá pra confiar).
+description: Reviews an agent skill, with a score and what to fix. Use when the user wants a skill validated or scored before publishing (validar skill, que nota ela tira), or asks if someone else's skill is safe and worth installing (vale instalar, é segura).
 metadata:
   status: draft
   internal: true
@@ -36,7 +36,7 @@ Done when every error and every warning has your reading of it.
 
 Read `SKILL.md` and every file it links to, as an agent that has never seen this skill. Then read the rules of the repo it lives in (`AGENTS.md` or `CLAUDE.md`): they come on top of the points below.
 
-1. **Loading.** From the description alone, would you load it for the sentences its user would type? Compare with the installed skills: name any that would answer the same sentence.
+1. **Loading.** From the description alone, would you load it for the sentences its user would type? And from the name alone, would you know the task? Some agents show only the name. Compare with the installed skills: name any that would answer the same sentence.
 2. **Following.** At each step, do you know what to do, when it is done, and what to do when it fails? Mark every place you had to guess.
 3. **Truth.** Do the commands, options, paths and skills it names exist? Look at the file or at `--help`.
 4. **Weight.** Which lines would change nothing if removed, say what another line says, or serve only one branch and belong in a linked file?

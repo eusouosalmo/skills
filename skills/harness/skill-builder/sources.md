@@ -25,6 +25,10 @@ This skill describes its method in its own words. No text is copied from the sou
 - **Skill authoring best practices** (Anthropic, above): what goes in `SKILL.md`, in scripts and in reference files, and feedback loops with a check at the end.
 - The brief filled from the conversation instead of an interview is this repo's choice: long preparation is what kept drafts from starting (see the repo's `docs/adr/0007`).
 
+- **Build skills** (Codex): https://developers.openai.com/codex/skills. Since Codex CLI 0.176.0 the model's first list has only names and locations, so the name must describe the task. Read on 2026-12-23.
+- **Extend Claude with skills** (Claude Code, below): names and descriptions are listed within 1% of the context window; past it, the descriptions of the least used skills are dropped and the names stay.
+- **Optimizing skill descriptions** (agentskills.io, above): a few sentences to a short paragraph. The 300 characters are this repo's choice, not a published limit.
+
 ## Triggering (A step 7)
 
 - **AGENTS.md outperforms skills in our agent evals** (Vercel, 2026-01-27): https://vercel.com/blog/agents-md-outperforms-skills-in-our-agent-evals. Skills often went uninvoked, the most common measured failure, so the trigger check is never skipped.

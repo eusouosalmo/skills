@@ -26,9 +26,15 @@ Go through the steps and answer only the questions that apply:
 
 Each answer becomes a line in the step it belongs to.
 
+## The name
+
+It has to say the task alone, because some agents show the model only the name: Codex CLI by default, and Claude Code for the skills used least when the list is full. Write the object and what is done to it, in the words the user would say: `release` becomes `release-notes`, and a name like `helper` says nothing. The repo's naming rules choose the order of the words.
+
 ## The description
 
-The form is "Does X. Use when Y.": the result first, then one trigger per distinct case, in the words of the brief's "Asked with".
+The form is "Does X. Use when Y.": the result first, then one trigger per distinct case, in the words of the brief's "Asked with". Keep it under 300 characters: it is in the context of every session, used or not, and a long one gets cut or pushes others out. What the skill does inside, step by step, belongs in the body. Cut the text about how before a trigger, and run the trigger queries again after every cut.
+
+When only the user ever calls the skill, set `disable-model-invocation: true` where the agent supports it: the description leaves the context.
 
 | Before | After | Why |
 |---|---|---|
