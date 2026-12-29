@@ -1,6 +1,6 @@
 # Skills do eusouosalmo
 
-Skills que ensinam o seu agente de IA (Claude Code, Codex, Cursor e outros) a fazer bem dois trabalhos: criar e proteger o código de um projeto com IA, e produzir vídeo curto do roteiro ao reel pronto.
+Skills que ensinam o seu agente de IA (Claude Code, Codex, Cursor e outros) a fazer bem três trabalhos: criar e proteger o código de um projeto com IA, produzir vídeo curto do roteiro ao reel pronto e preparar um app de celular para as lojas.
 
 Cada skill nasceu de um trabalho que eu fiz na mão algumas vezes, e é testada contra o mesmo agente sem ela: só fica o que muda o resultado.
 
@@ -50,6 +50,14 @@ E as que trabalham em volta dessa sequência:
 ### Engenharia com IA
 
 - [git-guardrails](skills/harness/git-guardrails/SKILL.md) (beta): instala, por projeto, um hook que impede o agente de rodar git destrutivo, com perfis interativo e AFK.
+
+### Apps de celular
+
+- [store-check](skills/mobile/store-check/SKILL.md) (beta): confere se um app está pronto para o Google Play e a App Store, com a prova de cada regra, e diz o que falta e quem resolve. [Os limites dela](skills/mobile/README.md).
+
+```bash
+npx skills@latest add eusouosalmo/skills --skill store-check
+```
 
 **Status:** `beta` e `stable` são instaladas pelos dois caminhos. `draft` ainda está em teste e fica só no repositório, para ler ou copiar:
 

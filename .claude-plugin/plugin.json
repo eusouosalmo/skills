@@ -22,6 +22,7 @@
     "./skills/content/reel-motion",
     "./skills/content/reel-script",
     "./skills/content/setup-eusouosalmo-skills",
-    "./skills/harness/git-guardrails"
+    "./skills/harness/git-guardrails",
+    "./skills/mobile/store-check"
   ]
 }
