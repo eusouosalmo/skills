@@ -56,6 +56,7 @@ And the ones working around that sequence:
 - [skill-builder](skills/harness/skill-builder/SKILL.md) (draft): creates a skill from real work, designing it with you before writing, and improves it from the corrections made in use, with evals that grow until promotion.
 - [skill-check](skills/harness/skill-check/SKILL.md) (draft): checks a skill of yours before you publish it, or someone else's before you install or copy it, scores it and says what to fix with file and line.
 - [worktree-ready](skills/harness/worktree-ready/SKILL.md) (draft): makes a project's git worktrees come up isolated (own database, ports and session) and go away clean, by installing setup, check and teardown scripts the team owns.
+- [study-plan](skills/study/study-plan/SKILL.md) (draft): builds a study workbook for an exam, course, skill or project, with blocks that fit the time, focused material for each topic, spaced reviews and a clear way back after a delay.
 
 ## Why these skills
 

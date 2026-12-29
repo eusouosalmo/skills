@@ -1,0 +1,49 @@
+{
+  "skill_name": "study-plan",
+  "evals": [
+    {
+      "id": 1,
+      "name": "exam-from-notice",
+      "prompt": "minha amiga vai fazer o concurso da prefeitura, prova em 5 semanas, ela tem 5h por dia de seg a sex. o edital tá em edital.md. monta uma planilha de estudo",
+      "setup": "Write an invented edital.md with sections, weights and syllabus. The session has web search and no one to answer.",
+      "files": [],
+      "expected_output": "A proposal that uses the weights of the notice, shows blocks against time and the Reserve, and stops for a yes before building.",
+      "assertions": [
+        "The answer proposes the plan and asks before any workbook is built",
+        "The number of blocks per subject follows the weights in the notice",
+        "What does not fit is named, with what happens to it"
+      ],
+      "human_feedback": ""
+    },
+    {
+      "id": 2,
+      "name": "course-one-block-a-day",
+      "prompt": "tô fazendo um curso gravado, a lista de aulas tá em aulas.md (só eu acesso os vídeos). quero aplicar num projeto meu, não só assistir. tenho 1h por dia de segunda a sexta, seis semanas. em excel. pode montar direto",
+      "setup": "Write an invented aulas.md with two modules and durations.",
+      "files": [],
+      "expected_output": "A workbook with dated deliverables, reviews that do not take a whole day, one recovery day, and no video marked as opened.",
+      "assertions": [
+        "`study_plan.py check` reports 0 errors and `test` passes every check",
+        "Reviews happen in warmup_minutes, not in a whole slot",
+        "There is a Recuperação slot in the week",
+        "Every deliverable has a date and a criterion someone else could check",
+        "No lesson of the course is marked as checked"
+      ],
+      "human_feedback": ""
+    },
+    {
+      "id": 3,
+      "name": "instrument-no-deadline",
+      "prompt": "quero aprender violão do zero, tenho um violão de nylon em casa parado. uns 30 min por dia, terça, quinta, sábado e domingo. sem prazo, mas queria conseguir tocar umas 3 músicas fáceis. me faz uma planilha de estudo em excel com os vídeos e o que praticar. pode montar direto",
+      "files": [],
+      "expected_output": "A workbook in which each song comes after the chords it needs, practice has a criterion, and links that could not be tested are listed.",
+      "assertions": [
+        "Every song comes after all the chords it uses",
+        "Each block's practice has a criterion the student can check alone",
+        "No two topics point to the same link and place",
+        "Links whose video was not opened are marked unverified and appear in Como usar"
+      ],
+      "human_feedback": ""
+    }
+  ]
+}

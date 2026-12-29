@@ -1,0 +1,10 @@
+[
+  { "query": "quero tirar a certificação AWS Cloud Practitioner até março, tenho 1h por dia de segunda a sexta. monta um plano de estudo pra mim?", "should_trigger": true },
+  { "query": "minha irmã vai fazer o concurso da prefeitura, a prova é dia 14/03. tem como fazer uma planilha com o que estudar, os links e o que revisar?", "should_trigger": true },
+  { "query": "queria aprender violão do zero, uns 30 min por dia, sem pressa. como organizo isso?", "should_trigger": true },
+  { "query": "perdi duas semanas do meu cronograma de estudo, refaz a planilha a partir de hoje sem perder o que já marquei", "should_trigger": true },
+  { "query": "me explica o que é crase com uns exemplos", "should_trigger": false },
+  { "query": "monta uma planilha com os gastos da casa por mês", "should_trigger": false },
+  { "query": "faz um cronograma de posts pro instagram de janeiro", "should_trigger": false },
+  { "query": "resume esse pdf da lei 8080 pra mim em uma página", "should_trigger": false }
+]
