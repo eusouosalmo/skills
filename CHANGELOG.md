@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/eusouosalmo/skills/compare/v0.10.0...v0.11.0) (2026-12-29)
+
+
+### Features
+
+* **study:** add study-plan, a workbook for learning anything ([#136](https://github.com/eusouosalmo/skills/issues/136)) ([6ba3a98](https://github.com/eusouosalmo/skills/commit/6ba3a98668d6119f4d686121b2e7e6734d341ff4))
+
 ## [0.10.0](https://github.com/eusouosalmo/skills/compare/v0.9.0...v0.10.0) (2026-12-23)
 
 
