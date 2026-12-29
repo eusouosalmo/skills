@@ -35,7 +35,7 @@ Structure in English, content that is pt-BR stays pt-BR (see `docs/adr/0003`).
 skills/<category>/<skill-name>/SKILL.md
 ```
 
-- Current categories: `content/` (writing, scripts, voice, brand), `harness/` (setting up a repo to work with AI safely) and `study/` (learning a subject and keeping track of it). A new category is born together with its first skill.
+- Current categories: `content/` (writing, scripts, voice, brand), `harness/` (setting up a repo to work with AI safely), `study/` (learning a subject and keeping track of it) and `legal/` (the legal side of an app). A new category is born together with its first skill.
 - Each category has a `README.md` listing its skills, the name linked to the `SKILL.md`, plus the same one-line description as the root `README.md`. The root `README.md` and `README.en.md` list them all.
 - The category is repo organisation only: on install every skill lands flat in `~/.agents/skills/<name>`.
 

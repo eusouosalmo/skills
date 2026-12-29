@@ -1,0 +1,8 @@
+[
+  { "query": "revisa os termos de uso e a política de privacidade desse app antes de eu lançar", "should_trigger": true },
+  { "query": "meu jogo vai pra Google Play, o que falta de jurídico e LGPD?", "should_trigger": true },
+  { "query": "does our privacy policy match what the code really collects?", "should_trigger": true },
+  { "query": "revisa esse PR que muda a tela de login", "should_trigger": false },
+  { "query": "o build Android passa nos requisitos técnicos da Play Store? confere target sdk e assinatura", "should_trigger": false },
+  { "query": "faz uma revisão de segurança nas rotas de autenticação", "should_trigger": false }
+]

@@ -56,6 +56,7 @@ E as que trabalham em volta dessa sequência:
 - [skill-builder](skills/harness/skill-builder/SKILL.md) (draft): cria uma skill a partir de trabalho real, desenhando com você antes de escrever, e a melhora com as correções feitas no uso, com evals que crescem até a promoção.
 - [skill-check](skills/harness/skill-check/SKILL.md) (draft): confere uma skill sua antes de publicar, ou uma de terceiro antes de instalar ou copiar, dá uma nota e diz o que corrigir com arquivo e linha.
 - [worktree-ready](skills/harness/worktree-ready/SKILL.md) (draft): faz as worktrees de um projeto subirem isoladas (banco, portas e sessão próprios) e saírem limpas, instalando no projeto scripts de setup, check e teardown que o time controla.
+- [app-legal-review](skills/legal/app-legal-review/SKILL.md) (draft): compara os termos de uso e a política de privacidade de um site, app ou jogo com o que o código faz e entrega um checklist por prioridade, com prova e quem decide cada item.
 - [study-plan](skills/study/study-plan/SKILL.md) (draft): cria uma planilha de estudo para prova, curso, habilidade ou projeto, com blocos que cabem no tempo, material próprio para cada assunto, revisões espaçadas e um caminho claro para quem atrasa.
 
 ## Por que estas skills
