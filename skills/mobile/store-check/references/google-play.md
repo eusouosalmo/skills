@@ -58,6 +58,12 @@ All in App content. "Nothing" is also an answer: most are asked of every app.
 | Health, financial, government, news | the features; "none" is a valid answer | H/14738291, H/13849271, H/9514050, H/16189314 |
 | Trader status, for every account, by 2027-02-01. **moves** | who sells as a business. Outside the EEA and the UK, one may declare as a non-trader | H/17594752 |
 
+**Seen in the console on 2026-12-29**, filling in a new app. No page was found that says it, so look again:
+
+- **The order counts.** Privacy policy, ads, sign-in details, then content rating, then target audience, then data safety. Without a rating, the console refuses bands under 13. Without an audience, data safety is saved only as a draft.
+- **Three answers are the person's**, so ask before you tick them: the terms of the rating body (IARC), before its questionnaire; with a band under 13, a confirmation that the app and its libraries obey *all* laws that protect children; and, as the last step of the store page, whether pictures made or edited with AI are labelled (H/17262077 does not define what counts). Say which doubts are open.
+- **The contact e-mail and site are public as soon as they are saved**, with no review. The other forms wait in the publishing overview until the person sends them.
+
 ## Privacy
 
 | Rule | How to check | Page |

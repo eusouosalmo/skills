@@ -38,6 +38,13 @@ The apps are not named: one is private, and the other did not ask to be reviewed
 - Lesson (confirmed by the user): steps 1, 5 and 8. A short run afterwards showed both a risk and a choice as decided, with their lines.
 - Scenario: 2.
 
+## 2026-12-29: the answers were ready, and the console still stopped the work
+
+- Prompt: fill in the forms of a new app with the answers that the check had prepared.
+- What happened: the forms were in an order that the console does not take, and three questions that only the person can answer came up halfway: the rating body's terms, a confirmation about the laws on children, and the AI label of the pictures.
+- Lesson: the order and the three questions are now in the Forms part of the Google Play checklist, marked as seen in the console.
+- Scenario: none yet.
+
 ## Trigger test, 2026-12-29
 
 Three near-misses, none loaded it. Of the three prompts that should, `skill-creator`'s `run_eval.py`, which stands the skill in as a command, saw one. With the skill truly installed, the other two called it as their first action. One run each.
