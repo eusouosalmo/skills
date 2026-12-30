@@ -1,6 +1,6 @@
 # eusouosalmo's skills
 
-Skills that teach your AI agent (Claude Code, Codex, Cursor and others) to do two jobs well: build and protect a project's code with AI, and produce short video from script to finished reel.
+Skills that teach your AI agent (Claude Code, Codex, Cursor and others) to do three jobs well: build and protect a project's code with AI, produce short video from script to finished reel, and get a phone app ready for the stores.
 
 Each skill was born from work I did by hand a few times, and is tested against the same agent without it: only what changes the result stays.
 
@@ -50,6 +50,14 @@ And the ones working around that sequence:
 ### Engineering with AI
 
 - [git-guardrails](skills/harness/git-guardrails/SKILL.md) (beta): installs, per project, a hook that stops the agent from running destructive git, with interactive and AFK profiles.
+
+### Mobile apps
+
+- [store-check](skills/mobile/store-check/SKILL.md) (beta): checks whether an app is ready for Google Play and the App Store, with proof for each rule, and says what is missing and who fixes it. [Its limits](skills/mobile/README.md) (in Portuguese).
+
+```bash
+npx skills@latest add eusouosalmo/skills --skill store-check
+```
 
 **Status:** `beta` and `stable` are installed by both paths. `draft` is still being tested and stays in the repo, to read or copy:
 

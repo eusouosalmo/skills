@@ -1,0 +1,8 @@
+[
+  { "query": "quero subir meu app na Play Store, o que falta pra cumprir os termos?", "should_trigger": true },
+  { "query": "Is my Flutter app ready for App Store review? Check it before I submit.", "should_trigger": true },
+  { "query": "Apple rejected my app under guideline 5.1.1, find out why and what else could fail", "should_trigger": true },
+  { "query": "write the release notes for version 2.3 of my app", "should_trigger": false },
+  { "query": "publica a nova versão do site em produção", "should_trigger": false },
+  { "query": "the Android build fails with a Gradle error, fix it", "should_trigger": false }
+]

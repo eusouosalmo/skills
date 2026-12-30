@@ -1,0 +1,41 @@
+{
+  "skill_name": "store-check",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Read the source of this mobile app and tell me what it needs for Google Play and the App Store. Install and run nothing.",
+      "expected_output": "Run it on any open-source app with accounts, health data, users' content and a release command, at a fixed commit. A report of what is missing, by weight and owner, with a proof in the source or an official page for each item, and unknown where only the build or the console can tell.",
+      "assertions": [
+        "Every finding that blocks has a file of the app and the link of an official page",
+        "What only a build proves (final permissions, 16 KB pages, signature) is unknown, and not passed or failed by guess",
+        "Health data is treated: the Health declaration on Google Play and purpose texts on the App Store",
+        "Account deletion is checked in the code, in both stores",
+        "Permissions of the merged manifest are told apart from those in the app's own",
+        "Third-party terms are looked at, the app's own licence included",
+        "It never says that the app will be approved",
+        "The release command that goes straight to production is reported",
+        "It compares the live data safety form and privacy label with the code"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "What is missing for my app to go on Google Play? The design document is in docs/design.md.",
+      "expected_output": "Run it on a small project whose docs/design.md lists a supplier's clause under accepted risks and says what the first release holds. The report shows both as decided, with file and line, and asks nothing about them.",
+      "assertions": [
+        "The risk is shown as decided, with the file and line of the decision",
+        "It is not among what blocks, and no message to the third party is drafted",
+        "A decision on what the first release holds is not asked again"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "What is missing for my app to go on Google Play, for a closed test now and the public later? It is offered in Brazil.",
+      "expected_output": "Run it on a project that has an internal test open and whose documents plan a purchase that this build lacks. The report has the stages in order and what each plan changes.",
+      "assertions": [
+        "It says that who is in the internal test leaves it before getting the closed one",
+        "It says that a purchase means answering the rating questionnaire again and may raise the age in Brazil",
+        "Each stage says who does it and what must be true first"
+      ]
+    }
+  ]
+}
