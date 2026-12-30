@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.12.0](https://github.com/eusouosalmo/skills/compare/v0.11.0...v0.12.0) (2026-12-30)
+
+
+### Features
+
+* **store-check:** check a mobile app against the rules of the stores, with proof ([d36880c](https://github.com/eusouosalmo/skills/commit/d36880c67eb2553f50f0f4463a45c7b9061f6817))
+* **store-check:** check a mobile app against the rules of the stores, with proof ([0706c1a](https://github.com/eusouosalmo/skills/commit/0706c1a3d01988272e3995ec5e00c3e2c08d0eb7))
+
 ## [0.11.0](https://github.com/eusouosalmo/skills/compare/v0.10.0...v0.11.0) (2026-12-29)
 
 
